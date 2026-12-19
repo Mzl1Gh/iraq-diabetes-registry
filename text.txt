@@ -1,0 +1,2527 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iraq National Diabetes Registry & Analytics Platform (2019–2026)</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & THEME VARIABLES (DARK & LIGHT)
+       ========================================================================= */
+    :root {
+      --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Arabic', 'Tajawal', 'Cairo', Tahoma, sans-serif;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-2: #eef3f9;
+      --surface-glass: rgba(255, 255, 255, 0.86);
+      --border: #dce4ef;
+      --text: #0f172a;
+      --muted: #52627a;
+      --accent: #0ea5e9;
+      --accent-2: #14b8a6;
+      --accent-soft: rgba(14, 165, 233, 0.12);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.16);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --purple: #8b5cf6;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 26px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 22px 48px rgba(15, 23, 42, 0.16);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --taskbar-w: 272px;
+      --taskbar-collapsed-w: 76px;
+      --header-h: 66px;
+      --tr: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1220;
+      --surface: #111a2e;
+      --surface-2: #192540;
+      --surface-glass: rgba(17, 26, 46, 0.88);
+      --border: #243352;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #2dd4bf;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.16);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.16);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 24px 54px rgba(0, 0, 0, 0.65);
+    }
+
+    /* =========================================================================
+       2. BASE & RESET
+       ========================================================================= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 15px; scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background var(--tr), color var(--tr);
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+    /* =========================================================================
+       3. APP SHELL WITH STRICT RIGHT-SIDE TASKBAR (BOTH EN & AR)
+       ========================================================================= */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* Main Workspace always leaves space on the RIGHT for the right-side taskbar */
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      margin-right: var(--taskbar-w);
+      display: flex;
+      flex-direction: column;
+      transition: margin-right var(--tr);
+    }
+
+    body.taskbar-collapsed .main-area {
+      margin-right: var(--taskbar-collapsed-w);
+    }
+
+    /* Right-Side Taskbar (Fixed Right in BOTH LTR and RTL) */
+    .right-taskbar {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: var(--taskbar-w);
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      box-shadow: -6px 0 24px rgba(0, 0, 0, 0.14);
+      transition: width var(--tr), transform var(--tr), background var(--tr);
+    }
+
+    body.taskbar-collapsed .right-taskbar {
+      width: var(--taskbar-collapsed-w);
+    }
+
+    .taskbar-header {
+      height: var(--header-h);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(14, 165, 233, 0.35);
+    }
+
+    .brand-meta {
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .brand-meta h1 {
+      font-size: 0.94rem;
+      font-weight: 800;
+      line-height: 1.25;
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+
+    .brand-meta span {
+      font-size: 0.74rem;
+      color: var(--accent-2);
+      font-weight: 700;
+    }
+
+    body.taskbar-collapsed .brand-meta,
+    body.taskbar-collapsed .nav-label,
+    body.taskbar-collapsed .taskbar-footer-text,
+    body.taskbar-collapsed .nav-badge {
+      display: none;
+    }
+
+    body.taskbar-collapsed .taskbar-header {
+      justify-content: center;
+      padding: 0 10px;
+    }
+
+    body.taskbar-collapsed .brand-icon {
+      display: none;
+    }
+
+    .taskbar-nav {
+      flex: 1;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-align: start;
+      transition: all var(--tr);
+      position: relative;
+    }
+
+    .nav-item:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.3);
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    body.taskbar-collapsed .nav-item {
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .nav-badge {
+      margin-inline-start: auto;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .nav-item.active .nav-badge {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .taskbar-footer {
+      padding: 14px 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: var(--success-soft);
+      color: var(--success);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    /* Mobile Drawer Backdrop */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 20, 0.58);
+      backdrop-filter: blur(3px);
+      z-index: 55;
+    }
+    .drawer-backdrop.open { display: block; }
+
+    /* =========================================================================
+       4. TOP HEADER BAR
+       ========================================================================= */
+    .top-header {
+      height: var(--header-h);
+      background: var(--surface-glass);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-title-box {
+      min-width: 0;
+    }
+
+    .header-title-box h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-title-box p {
+      font-size: 0.78rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      height: 38px;
+      min-width: 38px;
+      padding: 0 10px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      transition: all var(--tr);
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: 11px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      transition: all var(--tr);
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.28);
+    }
+    .btn-primary:hover { filter: brightness(1.07); transform: translateY(-1px); }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: var(--danger);
+    }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+
+    .btn-sm { padding: 6px 12px; font-size: 0.8rem; border-radius: 9px; }
+
+    .mobile-menu-btn { display: none; }
+
+    /* =========================================================================
+       5. GLOBAL STICKY FILTER BAR & CONTENT AREA
+       ========================================================================= */
+    .content-wrap {
+      padding: 20px 22px 36px;
+      max-width: 1520px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .global-filter-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .filter-pill-sample {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+
+    .form-control {
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color var(--tr), box-shadow var(--tr);
+    }
+
+    .form-control:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .module-view { display: none; animation: fadeUp 0.24s ease; }
+    .module-view.active { display: block; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================================================
+       6. CARDS, KPIS & CHARTS
+       ========================================================================= */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      transition: background var(--tr), border-color var(--tr);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title { font-size: 1rem; font-weight: 800; }
+    .card-sub { font-size: 0.78rem; color: var(--muted); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      transition: transform var(--tr), box-shadow var(--tr);
+    }
+
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .kpi-label { font-size: 0.76rem; font-weight: 700; color: var(--muted); }
+    .kpi-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .kpi-val { font-size: 1.45rem; font-weight: 800; line-height: 1.15; }
+    .kpi-sub { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+
+    .charts-grid-2 {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .charts-grid-eq {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .chart-box { width: 100%; min-height: 245px; position: relative; }
+
+    .legend-row {
+      display: flex; flex-wrap: wrap; gap: 12px;
+      font-size: 0.78rem; font-weight: 600; color: var(--muted);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 9px; height: 9px; border-radius: 50%; }
+
+    /* =========================================================================
+       7. TABLES, PAGINATION & BADGES
+       ========================================================================= */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table { width: 100%; border-collapse: collapse; min-width: 820px; }
+    th, td {
+      padding: 11px 12px;
+      text-align: start;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+    th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-weight: 800;
+      white-space: nowrap;
+      user-select: none;
+    }
+    th.sortable { cursor: pointer; }
+    th.sortable:hover { color: var(--accent); }
+    tbody tr { transition: background 0.14s ease; }
+    tbody tr:hover { background: var(--accent-soft); cursor: pointer; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .b-success { background: var(--success-soft); color: var(--success); }
+    .b-warning { background: var(--warning-soft); color: var(--warning); }
+    .b-danger  { background: var(--danger-soft);  color: var(--danger); }
+    .b-info    { background: var(--accent-soft);  color: var(--accent); }
+
+    .pagination-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+    .page-btns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    /* =========================================================================
+       8. GOVERNORATES GRID & CALCULATORS
+       ========================================================================= */
+    .gov-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 14px;
+    }
+
+    .gov-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: all var(--tr);
+    }
+    .gov-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .mini-box {
+      background: var(--surface-2);
+      padding: 8px 10px;
+      border-radius: 10px;
+    }
+    .mini-box span { display: block; font-size: 0.72rem; color: var(--muted); }
+    .mini-box strong { font-size: 0.92rem; }
+
+    .prog-track { height: 7px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+    .prog-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent-2), var(--accent)); }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+
+    .result-panel {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 13px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    /* =========================================================================
+       9. TOOLTIP, MODALS & TOASTS
+       ========================================================================= */
+    .svg-tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: #090f1d;
+      color: #f8fafc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      z-index: 9999;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      max-width: 250px;
+    }
+    .svg-tooltip.show { opacity: 1; transform: translateY(0); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 20, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 120;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: var(--shadow-lg);
+    }
+    .modal-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .modal-foot {
+      display: flex; align-items: center; justify-content: flex-end; gap: 10px;
+      padding-top: 14px; margin-top: 16px; border-top: 1px solid var(--border);
+    }
+
+    .toast-stack {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 340px;
+    }
+    .toast {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 11px 15px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      border-left: 4px solid var(--accent);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35);
+      animation: fadeUp 0.22s ease;
+    }
+    .toast.success { border-left-color: var(--success); }
+    .toast.warning { border-left-color: var(--warning); }
+    .toast.danger  { border-left-color: var(--danger); }
+
+    /* =========================================================================
+       10. RESPONSIVE BREAKPOINTS & PRINT
+       ========================================================================= */
+    @media (max-width: 1280px) {
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 1024px) {
+      .charts-grid-2, .charts-grid-eq { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .main-area, body.taskbar-collapsed .main-area { margin-right: 0; }
+      .right-taskbar { transform: translateX(100%); width: 272px !important; }
+      .right-taskbar.mobile-open { transform: translateX(0); }
+      .mobile-menu-btn { display: inline-flex; }
+      #collapseTaskbarBtn { display: none; }
+      .content-wrap { padding: 14px; }
+      .top-header { padding: 0 14px; }
+    }
+    @media (max-width: 600px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .form-grid { grid-template-columns: 1fr; }
+      .header-title-box p { display: none; }
+    }
+    @media print {
+      .right-taskbar, .top-header, .global-filter-bar, .no-print, .drawer-backdrop { display: none !important; }
+      .main-area { margin-right: 0 !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .card, .kpi-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Tooltip & Toasts -->
+  <div id="svgTooltip" class="svg-tooltip" role="tooltip"></div>
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+
+  <div class="app-shell">
+    <!-- ==================== MAIN WORKSPACE ==================== -->
+    <div class="main-area">
+      <!-- Top Header -->
+      <header class="top-header">
+        <div class="header-title-box">
+          <h2 id="pageTitle">Dashboard & KPIs</h2>
+          <p id="pageSubtitle">Iraq National Diabetes Registry & Analytics Platform (2019–2026)</p>
+        </div>
+        <div class="header-controls">
+          <button type="button" class="btn btn-primary btn-sm" id="topAddPatientBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span data-i18n="addPatient">Add Patient</span>
+          </button>
+          <button type="button" class="icon-btn" id="langToggleBtn" title="Switch Language">EN / عربي</button>
+          <button type="button" class="icon-btn" id="themeToggleBtn" title="Toggle Dark/Light Mode" aria-label="Toggle Theme">
+            <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          </button>
+          <button type="button" class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Open Taskbar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="content-wrap">
+        <!-- Global Filter Bar (Shown on Dashboard, Database, Stats) -->
+        <div id="globalFilterBar" class="global-filter-bar">
+          <span class="filter-pill-sample" id="sampleCountBadge">Sample N = 3,000</span>
+          <select id="gfYear" class="form-control" aria-label="Year Filter"></select>
+          <select id="gfGov" class="form-control" aria-label="Governorate Filter"></select>
+          <select id="gfType" class="form-control" aria-label="Type Filter"></select>
+          <select id="gfGender" class="form-control" aria-label="Gender Filter"></select>
+          <select id="gfControl" class="form-control" aria-label="Control Filter"></select>
+          <button type="button" class="btn btn-secondary btn-sm" id="gfResetBtn" data-i18n="resetFilters">Reset Filters</button>
+        </div>
+
+        <!-- ===============================================================
+             MODULE 1: DASHBOARD & KPIS
+             =============================================================== -->
+        <section id="mod-dashboard" class="module-view active">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label" data-i18n="kpiTotal">Total Sample (N)</span>
+                <div class="kpi-icon" style="background:var(--accent-soft);color:var(--accent);">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+                </div>
+              </div>
+              <div class="kpi-val" id="kpiTotalVal">3,000</div>
+              <div class="kpi-sub" id="kpiTotalSub">2019–2026 Cohort</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label" data-i18n="kpiHba1c">Mean HbA1c (± SD)</span>
+                <div class="kpi-icon" style="background:var(--warning-soft);color:var(--warning);">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                </div>
+              </div>
+              <div class="kpi-val" id="kpiHba1cVal">0.0%</div>
+              <div class="kpi-sub" id="kpiHba1cSub">Target &lt; 7.0%</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label" data-i18n="kpiControl">Control Rate (&lt;7%)</span>
+                <div class="kpi-icon" style="background:var(--success-soft);color:var(--success);">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </div>
+              </div>
+              <div class="kpi-val" id="kpiControlVal">0%</div>
+              <div class="kpi-sub" id="kpiControlSub">0 patients</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label" data-i18n="kpiBmi">Mean BMI</span>
+                <div class="kpi-icon" style="background:rgba(139,92,246,0.16);color:var(--purple);">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/></svg>
+                </div>
+              </div>
+              <div class="kpi-val" id="kpiBmiVal">0.0</div>
+              <div class="kpi-sub">kg/m²</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label" data-i18n="kpiComp">Complications %</span>
+                <div class="kpi-icon" style="background:var(--danger-soft);color:var(--danger);">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                </div>
+              </div>
+              <div class="kpi-val" id="kpiCompVal">0%</div>
+              <div class="kpi-sub" id="kpiCompSub">0 cases</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label" data-i18n="kpiT2dm">T2DM Share %</span>
+                <div class="kpi-icon" style="background:rgba(20,184,166,0.16);color:var(--accent-2);">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+                </div>
+              </div>
+              <div class="kpi-val" id="kpiT2dmVal">0%</div>
+              <div class="kpi-sub" id="kpiT2dmSub">Type 2 Diabetes</div>
+            </div>
+          </div>
+
+          <div class="charts-grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title" data-i18n="chartTrendTitle">Annual Registration & Mean HbA1c Trend (2019–2026)</div>
+                  <div class="card-sub" data-i18n="chartTrendSub">Bars: Annual cases • Line: Mean HbA1c %</div>
+                </div>
+                <div class="legend-row">
+                  <span class="legend-item"><span class="legend-dot" style="background:var(--accent)"></span><span data-i18n="cases">Cases</span></span>
+                  <span class="legend-item"><span class="legend-dot" style="background:var(--warning)"></span>Mean HbA1c</span>
+                </div>
+              </div>
+              <div id="chartAnnualTrend" class="chart-box"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title" data-i18n="chartTypeTitle">Diabetes Type Distribution</div>
+                  <div class="card-sub" data-i18n="chartTypeSub">Interactive breakdown by clinical classification</div>
+                </div>
+              </div>
+              <div id="chartTypeDonut" class="chart-box" style="display:flex;flex-direction:column;align-items:center;justify-content:center;"></div>
+            </div>
+          </div>
+
+          <div class="charts-grid-eq">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title" data-i18n="chartHistTitle">HbA1c Clinical Distribution Histogram</div>
+                  <div class="card-sub" data-i18n="chartHistSub">Green: Controlled (&lt;7%) • Amber: Suboptimal • Red: Uncontrolled (≥8.5%)</div>
+                </div>
+              </div>
+              <div id="chartHba1cHist" class="chart-box"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title" data-i18n="chartTopGovTitle">Top 10 Governorates by Patient Volume</div>
+                  <div class="card-sub" data-i18n="chartTopGovSub">Click any bar to filter by governorate</div>
+                </div>
+              </div>
+              <div id="chartTopGovs" class="chart-box"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             MODULE 2: PATIENTS DATABASE (3,000+ RECORDS)
+             =============================================================== -->
+        <section id="mod-database" class="module-view">
+          <div class="card">
+            <div class="card-header">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;flex:1;">
+                <input type="text" id="dbSearchInput" class="form-control" style="min-width:240px;flex:1;" placeholder="Search ID, Name (EN/AR), Governorate, Medication..." />
+                <select id="dbPageSize" class="form-control">
+                  <option value="25">25 / page</option>
+                  <option value="50" selected>50 / page</option>
+                  <option value="100">100 / page</option>
+                </select>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button type="button" class="btn btn-secondary btn-sm" id="add1000Btn">+ 1,000 Samples</button>
+                <button type="button" class="btn btn-primary btn-sm" id="dbAddPatientBtn">+ <span data-i18n="addPatient">Add Patient</span></button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="sortable" data-sort="id" data-i18n="thId">ID ⇅</th>
+                    <th data-i18n="thName">Patient Name</th>
+                    <th class="sortable" data-sort="age" data-i18n="thAge">Age / Sex ⇅</th>
+                    <th data-i18n="thGov">Governorate</th>
+                    <th class="sortable" data-sort="year" data-i18n="thYear">Year ⇅</th>
+                    <th data-i18n="thType">Type</th>
+                    <th class="sortable" data-sort="hba1c">HbA1c ⇅</th>
+                    <th class="sortable" data-sort="fbg">FBG ⇅</th>
+                    <th class="sortable" data-sort="bmi">BMI ⇅</th>
+                    <th data-i18n="thStatus">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="dbTableBody"></tbody>
+              </table>
+            </div>
+
+            <div class="pagination-bar">
+              <div id="dbPaginationInfo">Showing 1–50 of 3,000</div>
+              <div class="page-btns" id="dbPageBtns"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             MODULE 3: IRAQI GOVERNORATES (18 PROVINCES)
+             =============================================================== -->
+        <section id="mod-governorates" class="module-view">
+          <div class="card" style="margin-bottom:16px;">
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+              <input type="text" id="govSearchInput" class="form-control" style="flex:1;min-width:220px;" placeholder="Search Iraqi governorate..." />
+              <select id="govSortSelect" class="form-control">
+                <option value="count">Sort: Total Patients</option>
+                <option value="hba1c">Sort: Mean HbA1c (High → Low)</option>
+                <option value="uncontrolled">Sort: Uncontrolled % (High → Low)</option>
+              </select>
+            </div>
+          </div>
+          <div id="govCardsGrid" class="gov-grid"></div>
+        </section>
+
+        <!-- ===============================================================
+             MODULE 4: BIOSTATISTICS & SAMPLE LAB
+             =============================================================== -->
+        <section id="mod-stats" class="module-view">
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-header">
+              <div>
+                <div class="card-title" data-i18n="statsDescTitle">Descriptive Biostatistics (Live Filtered Sample)</div>
+                <div class="card-sub" data-i18n="statsDescSub">N, Mean ± SD, Median (IQR), Min–Max, and 95% Confidence Interval</div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="copyApaBtn" data-i18n="copyApa">Copy Stats Summary (APA Format)</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-i18n="varCol">Clinical Variable</th>
+                    <th>N</th>
+                    <th data-i18n="meanSd">Mean ± SD</th>
+                    <th data-i18n="medianIqr">Median (Q1–Q3 IQR)</th>
+                    <th data-i18n="minMax">Min – Max</th>
+                    <th>95% CI</th>
+                  </tr>
+                </thead>
+                <tbody id="statsDescBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="charts-grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title" data-i18n="crossTabTitle">Subgroup Cross-Tabulation (Glycemic Control)</div>
+                  <div class="card-sub" data-i18n="crossTabSub">Counts & Row Percentages across Gender, Type, Residence, and Age</div>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table style="min-width:560px;">
+                  <thead>
+                    <tr>
+                      <th data-i18n="subgroup">Subgroup</th>
+                      <th>N</th>
+                      <th data-i18n="controlled">Controlled (&lt;7%)</th>
+                      <th data-i18n="suboptimal">Suboptimal (7–8.4%)</th>
+                      <th data-i18n="uncontrolled">Uncontrolled (≥8.5%)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="statsCrossBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title" data-i18n="compBreakTitle">Complications Breakdown</div>
+                  <div class="card-sub" data-i18n="compBreakSub">Prevalence across current sample</div>
+                </div>
+              </div>
+              <div id="chartCompBreakdown" class="chart-box"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             MODULE 5: CLINICAL CALCULATORS
+             =============================================================== -->
+        <section id="mod-calculators" class="module-view">
+          <div class="calc-grid">
+            <!-- Calc 1: HbA1c <-> eAG -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title" data-i18n="calcHba1cTitle">HbA1c ↔ eAG Converter</div>
+                  <div class="card-sub" data-i18n="calcHba1cSub">ADA Estimated Average Glucose (mg/dL & mmol/L)</div>
+                </div>
+              </div>
+              <div class="field">
+                <label for="calcHba1cNum">HbA1c (%)</label>
+                <input type="number" id="calcHba1cNum" class="form-control" min="4" max="16" step="0.1" value="7.2" />
+                <input type="range" id="calcHba1cRange" min="4" max="16" step="0.1" value="7.2" style="width:100%;accent-color:var(--accent);margin:8px 0;" />
+              </div>
+              <div class="result-panel">
+                <div style="display:flex;justify-content:space-around;gap:10px;margin-bottom:10px;">
+                  <div><div class="card-sub">eAG (mg/dL)</div><strong id="outEagMg" style="font-size:1.6rem;color:var(--accent);">160</strong></div>
+                  <div><div class="card-sub">eAG (mmol/L)</div><strong id="outEagMmol" style="font-size:1.6rem;color:var(--accent-2);">8.9</strong></div>
+                </div>
+                <span id="outHba1cBadge" class="badge b-warning">Suboptimal Control</span>
+              </div>
+            </div>
+
+            <!-- Calc 2: BMI & Risk -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title" data-i18n="calcBmiTitle">BMI & Cardiometabolic Risk</div>
+                  <div class="card-sub" data-i18n="calcBmiSub">Body Mass Index & Diabetes Risk Screening</div>
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="field"><label for="cHeight" data-i18n="heightCm">Height (cm)</label><input type="number" id="cHeight" class="form-control" value="172" /></div>
+                <div class="field"><label for="cWeight" data-i18n="weightKg">Weight (kg)</label><input type="number" id="cWeight" class="form-control" value="84" /></div>
+                <div class="field"><label for="cAge" data-i18n="ageYrs">Age (yrs)</label><input type="number" id="cAge" class="form-control" value="48" /></div>
+                <div class="field">
+                  <label for="cFam" data-i18n="familyHist">Family History</label>
+                  <select id="cFam" class="form-control">
+                    <option value="0">No</option>
+                    <option value="2" selected>Yes</option>
+                  </select>
+                </div>
+              </div>
+              <div class="result-panel">
+                <div style="display:flex;justify-content:space-around;gap:10px;margin-bottom:10px;">
+                  <div><div class="card-sub">BMI</div><strong id="outBmiVal" style="font-size:1.6rem;color:var(--accent);">28.4</strong></div>
+                  <div><div class="card-sub" data-i18n="category">Category</div><strong id="outBmiCat" style="font-size:1rem;">Overweight</strong></div>
+                </div>
+                <span id="outBmiRisk" class="badge b-warning">Moderate Risk</span>
+              </div>
+            </div>
+
+            <!-- Calc 3: eGFR (CKD-EPI Simplified) -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title" data-i18n="calcEgfrTitle">eGFR Renal Calculator (CKD-EPI)</div>
+                  <div class="card-sub" data-i18n="calcEgfrSub">Diabetic Nephropathy Screening</div>
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="field"><label for="eCreat" data-i18n="creatinine">Serum Creatinine (mg/dL)</label><input type="number" id="eCreat" class="form-control" step="0.1" value="1.1" /></div>
+                <div class="field"><label for="eAge" data-i18n="ageYrs">Age (yrs)</label><input type="number" id="eAge" class="form-control" value="55" /></div>
+                <div class="field full">
+                  <label for="eSex" data-i18n="gender">Gender</label>
+                  <select id="eSex" class="form-control">
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                  </select>
+                </div>
+              </div>
+              <div class="result-panel">
+                <div class="card-sub">eGFR (mL/min/1.73m²)</div>
+                <strong id="outEgfrVal" style="font-size:1.7rem;color:var(--accent-2);display:block;margin:4px 0;">74.2</strong>
+                <span id="outEgfrStage" class="badge b-success">G2: Mildly Decreased</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             MODULE 6: IMPORT / EXPORT & REPORTS
+             =============================================================== -->
+        <section id="mod-reports" class="module-view">
+          <div class="charts-grid-eq">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title" data-i18n="exportTitle">Export Registry Data</div>
+                  <div class="card-sub" data-i18n="exportSub">UTF-8 BOM CSV (Excel/SPSS ready) & JSON formats</div>
+                </div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                <button type="button" class="btn btn-primary" id="expCsvFilteredBtn" data-i18n="expCsvFiltered">Export Filtered CSV</button>
+                <button type="button" class="btn btn-secondary" id="expCsvAllBtn" data-i18n="expCsvAll">Export All CSV</button>
+                <button type="button" class="btn btn-secondary" id="expJsonBtn" data-i18n="expJson">Export JSON</button>
+                <button type="button" class="btn btn-secondary" id="printReportBtn" data-i18n="printReport">Print Executive Report</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title" data-i18n="importTitle">Import CSV / JSON Dataset</div>
+                  <div class="card-sub" data-i18n="importSub">Merge into or replace the active registry database</div>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <input type="file" id="importFileInput" accept=".csv,.json" class="form-control" />
+                <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+                  <select id="importModeSelect" class="form-control">
+                    <option value="merge">Merge with existing records</option>
+                    <option value="replace">Replace current database</option>
+                  </select>
+                  <button type="button" class="btn btn-primary btn-sm" id="runImportBtn" data-i18n="importBtn">Import File</button>
+                  <button type="button" class="btn btn-danger btn-sm" id="resetRegistryBtn" data-i18n="resetDb">Reset to 3,000 Default</button>
+                </div>
+                <div id="importPreviewBox" class="card-sub"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title" data-i18n="execSummaryTitle">Executive Registry Summary</div>
+                <div class="card-sub" data-i18n="execSummarySub">Automatically synchronized with active dataset</div>
+              </div>
+            </div>
+            <div id="execSummaryGrid" class="mini-stats" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- ==================== RIGHT-SIDE TASKBAR / SIDEBAR ==================== -->
+    <aside id="rightTaskbar" class="right-taskbar" aria-label="Right Navigation Taskbar">
+      <div class="taskbar-header">
+        <div class="brand-wrap">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/><path d="M12 11v5"/><path d="M9.5 13.5h5"/></svg>
+          </div>
+          <div class="brand-meta">
+            <h1 data-i18n="brandTitle">Iraq Diabetes Registry</h1>
+            <span data-i18n="brandSub">2019–2026 • Analytics</span>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" id="collapseTaskbarBtn" title="Expand / Collapse Taskbar" aria-label="Toggle Taskbar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+
+      <nav class="taskbar-nav">
+        <button type="button" class="nav-item active" data-mod="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+          <span class="nav-label" data-i18n="navDashboard">Dashboard & KPIs</span>
+        </button>
+
+        <button type="button" class="nav-item" data-mod="database">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          <span class="nav-label" data-i18n="navDatabase">Patients Database</span>
+          <span class="nav-badge" id="navDbCount">3,000</span>
+        </button>
+
+        <button type="button" class="nav-item" data-mod="governorates">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span class="nav-label" data-i18n="navGovs">Iraqi Governorates</span>
+          <span class="nav-badge">18</span>
+        </button>
+
+        <button type="button" class="nav-item" data-mod="stats">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span class="nav-label" data-i18n="navStats">Biostatistics Lab</span>
+        </button>
+
+        <button type="button" class="nav-item" data-mod="calculators">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="16" y2="16"/></svg>
+          <span class="nav-label" data-i18n="navCalc">Clinical Calculators</span>
+        </button>
+
+        <button type="button" class="nav-item" data-mod="reports">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span class="nav-label" data-i18n="navReports">Import / Export</span>
+        </button>
+      </nav>
+
+      <div class="taskbar-footer">
+        <div class="live-pill"><span class="live-dot"></span><span class="taskbar-footer-text" data-i18n="statusOnline">Live Offline Engine</span></div>
+        <div class="taskbar-footer-text">v3.5 • Zero-Dependency</div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==================== MODAL: ADD NEW PATIENT ==================== -->
+  <div id="addPatientModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 data-i18n="addModalTitle">Register New Diabetes Patient</h3>
+        <button type="button" class="icon-btn" data-close="addPatientModal">✕</button>
+      </div>
+      <form id="addPatientForm" class="form-grid">
+        <div class="field"><label>Name (English)</label><input type="text" id="fNameEn" class="form-control" placeholder="Ali Hassan Al-Jubouri" required /></div>
+        <div class="field"><label>الاسم (عربي)</label><input type="text" id="fNameAr" class="form-control" placeholder="علي حسن الجبوري" required /></div>
+        <div class="field"><label>Governorate</label><select id="fGov" class="form-control" required></select></div>
+        <div class="field"><label>Residence</label><select id="fRes" class="form-control"><option value="Urban">Urban</option><option value="Rural">Rural</option></select></div>
+        <div class="field"><label>Age</label><input type="number" id="fAge" class="form-control" min="1" max="110" value="48" required /></div>
+        <div class="field"><label>Gender</label><select id="fGender" class="form-control"><option value="Male">Male</option><option value="Female">Female</option></select></div>
+        <div class="field"><label>Diabetes Type</label><select id="fType" class="form-control"><option value="Type 2">Type 2</option><option value="Type 1">Type 1</option><option value="Gestational">Gestational</option><option value="Prediabetes">Prediabetes</option></select></div>
+        <div class="field"><label>Year</label><select id="fYear" class="form-control"><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option><option value="2022">2022</option><option value="2021">2021</option><option value="2020">2020</option><option value="2019">2019</option></select></div>
+        <div class="field"><label>HbA1c (%)</label><input type="number" id="fHba1c" class="form-control" min="4" max="16" step="0.1" value="7.4" required /></div>
+        <div class="field"><label>FBG (mg/dL)</label><input type="number" id="fFbg" class="form-control" min="60" max="500" value="156" required /></div>
+        <div class="field"><label>BMI (kg/m²)</label><input type="number" id="fBmi" class="form-control" min="14" max="58" step="0.1" value="28.6" required /></div>
+        <div class="field"><label>Treatment</label><select id="fTreat" class="form-control"><option value="Metformin">Metformin</option><option value="Insulin">Insulin</option><option value="Metformin + Sulfonylurea">Metformin + Sulfonylurea</option><option value="SGLT2i/GLP-1">SGLT2i/GLP-1</option><option value="Dual Oral Therapy">Dual Oral Therapy</option><option value="Lifestyle/Diet">Lifestyle/Diet</option></select></div>
+        <div class="field full"><label>Complications</label><select id="fComp" class="form-control"><option value="None">None</option><option value="Neuropathy">Neuropathy</option><option value="Retinopathy">Retinopathy</option><option value="Nephropathy">Nephropathy</option><option value="Cardiovascular">Cardiovascular</option><option value="Diabetic Foot">Diabetic Foot</option></select></div>
+        <div class="modal-foot full" style="grid-column:1/-1;">
+          <button type="button" class="btn btn-secondary" data-close="addPatientModal" data-i18n="cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" data-i18n="saveRecord">Save Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PATIENT CLINICAL PROFILE ==================== -->
+  <div id="profileModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 data-i18n="profileTitle">Clinical Patient Profile</h3>
+        <button type="button" class="icon-btn" data-close="profileModal">✕</button>
+      </div>
+      <div id="profileBody"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-danger" id="deletePatientBtn" data-i18n="deleteRecord">Delete Record</button>
+        <button type="button" class="btn btn-secondary" data-close="profileModal" data-i18n="close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRM RESET ==================== -->
+  <div id="resetModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="modal-head">
+        <h3 data-i18n="confirmResetTitle">Reset Registry Database</h3>
+        <button type="button" class="icon-btn" data-close="resetModal">✕</button>
+      </div>
+      <p style="color:var(--muted);font-size:0.88rem;" data-i18n="confirmResetMsg">Reset database back to the 3,000 default Iraqi patient records? Custom additions and imports will be cleared.</p>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary" data-close="resetModal" data-i18n="cancel">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmResetBtn" data-i18n="confirmResetAction">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       APPLICATION ENGINE (100% SELF-CONTAINED VANILLA JS)
+       ========================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -----------------------------------------------------------------------
+         1. BILINGUAL DICTIONARY (ENGLISH + ARABIC)
+         ----------------------------------------------------------------------- */
+      const I18N = {
+        en: {
+          brandTitle: 'Iraq Diabetes Registry', brandSub: '2019–2026 • Analytics',
+          navDashboard: 'Dashboard & KPIs', navDatabase: 'Patients Database', navGovs: 'Iraqi Governorates',
+          navStats: 'Biostatistics Lab', navCalc: 'Clinical Calculators', navReports: 'Import / Export',
+          statusOnline: 'Live Offline Engine', addPatient: 'Add Patient', resetFilters: 'Reset Filters',
+          kpiTotal: 'Total Sample (N)', kpiHba1c: 'Mean HbA1c (± SD)', kpiControl: 'Control Rate (<7%)',
+          kpiBmi: 'Mean BMI', kpiComp: 'Complications %', kpiT2dm: 'T2DM Share %',
+          chartTrendTitle: 'Annual Registration & Mean HbA1c Trend (2019–2026)',
+          chartTrendSub: 'Bars: Annual cases • Line: Mean HbA1c %', cases: 'Cases',
+          chartTypeTitle: 'Diabetes Type Distribution', chartTypeSub: 'Interactive breakdown by clinical classification',
+          chartHistTitle: 'HbA1c Clinical Distribution Histogram',
+          chartHistSub: 'Green: Controlled (<7%) • Amber: Suboptimal • Red: Uncontrolled (≥8.5%)',
+          chartTopGovTitle: 'Top 10 Governorates by Patient Volume', chartTopGovSub: 'Click any bar to filter by governorate',
+          thId: 'ID ⇅', thName: 'Patient Name', thAge: 'Age / Sex ⇅', thGov: 'Governorate',
+          thYear: 'Year ⇅', thType: 'Type', thStatus: 'Status',
+          statsDescTitle: 'Descriptive Biostatistics (Live Filtered Sample)',
+          statsDescSub: 'N, Mean ± SD, Median (IQR), Min–Max, and 95% Confidence Interval',
+          copyApa: 'Copy Stats Summary (APA Format)', varCol: 'Clinical Variable', meanSd: 'Mean ± SD',
+          medianIqr: 'Median (Q1–Q3 IQR)', minMax: 'Min – Max',
+          crossTabTitle: 'Subgroup Cross-Tabulation (Glycemic Control)',
+          crossTabSub: 'Counts & Row Percentages across Gender, Type, Residence, and Age',
+          subgroup: 'Subgroup', controlled: 'Controlled (<7%)', suboptimal: 'Suboptimal (7–8.4%)', uncontrolled: 'Uncontrolled (≥8.5%)',
+          compBreakTitle: 'Complications Breakdown', compBreakSub: 'Prevalence across current sample',
+          calcHba1cTitle: 'HbA1c ↔ eAG Converter', calcHba1cSub: 'ADA Estimated Average Glucose (mg/dL & mmol/L)',
+          calcBmiTitle: 'BMI & Cardiometabolic Risk', calcBmiSub: 'Body Mass Index & Diabetes Risk Screening',
+          calcEgfrTitle: 'eGFR Renal Calculator (CKD-EPI)', calcEgfrSub: 'Diabetic Nephropathy Screening',
+          heightCm: 'Height (cm)', weightKg: 'Weight (kg)', ageYrs: 'Age (yrs)', familyHist: 'Family History',
+          category: 'Category', creatinine: 'Serum Creatinine (mg/dL)', gender: 'Gender',
+          exportTitle: 'Export Registry Data', exportSub: 'UTF-8 BOM CSV (Excel/SPSS ready) & JSON formats',
+          expCsvFiltered: 'Export Filtered CSV', expCsvAll: 'Export All CSV', expJson: 'Export JSON', printReport: 'Print Executive Report',
+          importTitle: 'Import CSV / JSON Dataset', importSub: 'Merge into or replace the active registry database',
+          importBtn: 'Import File', resetDb: 'Reset to 3,000 Default',
+          execSummaryTitle: 'Executive Registry Summary', execSummarySub: 'Automatically synchronized with active dataset',
+          addModalTitle: 'Register New Diabetes Patient', cancel: 'Cancel', saveRecord: 'Save Record',
+          profileTitle: 'Clinical Patient Profile', deleteRecord: 'Delete Record', close: 'Close',
+          confirmResetTitle: 'Reset Registry Database',
+          confirmResetMsg: 'Reset database back to the 3,000 default Iraqi patient records? Custom additions and imports will be cleared.',
+          confirmResetAction: 'Yes, Reset',
+          allYears: 'All Years (2019–2026)', allGovs: 'All Governorates (18)', allTypes: 'All Types',
+          allGenders: 'All Genders', allStatus: 'All Control Status', viewPatients: 'View Patients'
+        },
+        ar: {
+          brandTitle: 'السجل الوطني للسكري', brandSub: 'العراق 2019–2026 • تحليلات',
+          navDashboard: 'لوحة المؤشرات', navDatabase: 'قاعدة بيانات المرضى', navGovs: 'المحافظات العراقية',
+          navStats: 'التحليل الإحصائي والعينات', navCalc: 'الحاسبات السريرية', navReports: 'الاستيراد والتصدير',
+          statusOnline: 'يعمل محلياً بدون إنترنت', addPatient: 'إضافة مريض', resetFilters: 'إعادة ضبط الفلاتر',
+          kpiTotal: 'حجم العينة (N)', kpiHba1c: 'متوسط HbA1c (± SD)', kpiControl: 'نسبة السيطرة (<7%)',
+          kpiBmi: 'متوسط كتلة الجسم', kpiComp: 'نسبة المضاعفات %', kpiT2dm: 'نسبة النوع الثاني %',
+          chartTrendTitle: 'التسجيل السنوي ومتوسط التراكمي HbA1c (2019–2026)',
+          chartTrendSub: 'الأعمدة: عدد الحالات السنوية • الخط: متوسط التراكمي %', cases: 'الحالات',
+          chartTypeTitle: 'توزيع أنواع السكري', chartTypeSub: 'تصنيف تفاعلي حسب النوع السريري',
+          chartHistTitle: 'التوزيع التكراري للسكر التراكمي HbA1c',
+          chartHistSub: 'أخضر: مسيطر (<7%) • أصفر: متوسط • أحمر: غير مسيطر (≥8.5%)',
+          chartTopGovTitle: 'أعلى 10 محافظات من حيث عدد المرضى', chartTopGovSub: 'اضغط على أي شريط لفلترة البيانات حسب المحافظة',
+          thId: 'الرمز ⇅', thName: 'اسم المريض', thAge: 'العمر / الجنس ⇅', thGov: 'المحافظة',
+          thYear: 'السنة ⇅', thType: 'النوع', thStatus: 'الحالة',
+          statsDescTitle: 'الإحصاء الوصفي الحي (للعينة المفلترة)',
+          statsDescSub: 'العدد، المتوسط ± الانحراف المعياري، الوسيط (IQR)، المدى، وفترة الثقة 95%',
+          copyApa: 'نسخ الملخص الإحصائي (صيغة APA)', varCol: 'المتغير السريري', meanSd: 'المتوسط ± الانحراف',
+          medianIqr: 'الوسيط (المدى الربيعي)', minMax: 'الأدنى – الأعلى',
+          crossTabTitle: 'الجدول التقاطعي للسيطرة السكرية حسب الفئات',
+          crossTabSub: 'الأعداد والنسب المئوية حسب الجنس، النوع، السكن، والفئة العمرية',
+          subgroup: 'الفئة الفرعية', controlled: 'مسيطر (<7%)', suboptimal: 'متوسط (7–8.4%)', uncontrolled: 'غير مسيطر (≥8.5%)',
+          compBreakTitle: 'توزيع المضاعفات السريرية', compBreakSub: 'معدل الانتشار في العينة الحالية',
+          calcHba1cTitle: 'محول HbA1c إلى متوسط السكر eAG', calcHba1cSub: 'وفق معادلة الجمعية الأمريكية للسكري (ADA)',
+          calcBmiTitle: 'حاسبة مؤشر كتلة الجسم والخطورة', calcBmiSub: 'تقييم الوزن ومخاطر الإصابة بالسكري',
+          calcEgfrTitle: 'حاسبة وظائف الكلى eGFR (CKD-EPI)', calcEgfrSub: 'فحص اعتلال الكلية السكري',
+          heightCm: 'الطول (سم)', weightKg: 'الوزن (كغم)', ageYrs: 'العمر (سنة)', familyHist: 'التاريخ العائلي',
+          category: 'التصنيف', creatinine: 'كرياتينين الدم (mg/dL)', gender: 'الجنس',
+          exportTitle: 'تصدير بيانات السجل', exportSub: 'صيغة CSV متوافقة مع Excel و SPSS وصيغة JSON',
+          expCsvFiltered: 'تصدير العينة المفلترة CSV', expCsvAll: 'تصدير كامل السجل CSV', expJson: 'تصدير JSON', printReport: 'طباعة التقرير التنفيذي',
+          importTitle: 'استيراد ملف بيانات CSV / JSON', importSub: 'دمج مع السجل الحالي أو استبداله بالكامل',
+          importBtn: 'استيراد الملف', resetDb: 'استعادة 3,000 حالة افتراضية',
+          execSummaryTitle: 'الملخص التنفيذي للسجل', execSummarySub: 'يتحدث تلقائياً وفق قاعدة البيانات النشطة',
+          addModalTitle: 'تسجيل حالة سكري جديدة', cancel: 'إلغاء', saveRecord: 'حفظ السجل',
+          profileTitle: 'البطاقة السريرية للمريض', deleteRecord: 'حذف السجل', close: 'إغلاق',
+          confirmResetTitle: 'تأكيد استعادة قاعدة البيانات',
+          confirmResetMsg: 'هل تريد استعادة 3,000 مريض افتراضي؟ سيتم مسح الإضافات والملفات المستوردة.',
+          confirmResetAction: 'نعم، استعادة',
+          allYears: 'كل السنوات (2019–2026)', allGovs: 'كل المحافظات (18)', allTypes: 'كل الأنواع',
+          allGenders: 'كلا الجنسين', allStatus: 'كل حالات السيطرة', viewPatients: 'عرض المرضى'
+        }
+      };
+
+      const LABELS_AR = {
+        'Male': 'ذكر', 'Female': 'أنثى', 'Urban': 'حضر', 'Rural': 'ريف',
+        'Type 2': 'النوع الثاني', 'Type 1': 'النوع الأول', 'Gestational': 'سكري الحمل', 'Prediabetes': 'ما قبل السكري',
+        'Controlled': 'مسيطر عليه', 'Suboptimal': 'متوسط', 'Uncontrolled': 'غير مسيطر',
+        'None': 'لا يوجد', 'Neuropathy': 'اعتلال الأعصاب', 'Retinopathy': 'اعتلال الشبكية',
+        'Nephropathy': 'اعتلال الكلى', 'Cardiovascular': 'قلبية وعائية', 'Diabetic Foot': 'قدم سكري',
+        'Metformin': 'ميتفورمين', 'Insulin': 'أنسولين', 'Metformin + Sulfonylurea': 'ميتفورمين + سلفونيل يوريا',
+        'SGLT2i/GLP-1': 'مثبطات SGLT2/GLP-1', 'Dual Oral Therapy': 'علاج فموي مزدوج', 'Lifestyle/Diet': 'حمية ونمط حياة',
+        'Yes': 'نعم', 'No': 'لا'
+      };
+
+      const GOVERNORATES = [
+        { en: 'Baghdad', ar: 'بغداد', w: 22 }, { en: 'Nineveh', ar: 'نينوى', w: 10 },
+        { en: 'Basra', ar: 'البصرة', w: 9 }, { en: 'Dhi Qar', ar: 'ذي قار', w: 6 },
+        { en: 'Babil', ar: 'بابل', w: 5.5 }, { en: 'Sulaymaniyah', ar: 'السليمانية', w: 5.5 },
+        { en: 'Erbil', ar: 'أربيل', w: 5.5 }, { en: 'Anbar', ar: 'الأنبار', w: 4.8 },
+        { en: 'Diyala', ar: 'ديالى', w: 4.5 }, { en: 'Kirkuk', ar: 'كركوك', w: 4.4 },
+        { en: 'Najaf', ar: 'النجف', w: 4.2 }, { en: 'Karbala', ar: 'كربلاء', w: 3.6 },
+        { en: 'Salah Al-Din', ar: 'صلاح الدين', w: 3.6 }, { en: 'Wasit', ar: 'واسط', w: 3.3 },
+        { en: 'Maysan', ar: 'ميسان', w: 3.1 }, { en: 'Al-Qadisiyyah', ar: 'الديوانية', w: 2.9 },
+        { en: 'Duhok', ar: 'دهوك', w: 2.8 }, { en: 'Al-Muthanna', ar: 'المثنى', w: 2.3 }
+      ];
+      const GOV_MAP = Object.fromEntries(GOVERNORATES.map(g => [g.en, g.ar]));
+
+      /* -----------------------------------------------------------------------
+         2. DETERMINISTIC SEEDED GENERATOR FOR 3,000+ IRAQI PATIENTS
+         ----------------------------------------------------------------------- */
+      const MALE_NAMES = [
+        ['Ali', 'علي'], ['Hassan', 'حسن'], ['Hussein', 'حسين'], ['Mustafa', 'مصطفى'], ['Mohammed', 'محمد'],
+        ['Ahmed', 'أحمد'], ['Omar', 'عمر'], ['Kareem', 'كريم'], ['Yasser', 'ياسر'], ['Zaid', 'زيد'],
+        ['Haider', 'حيدر'], ['Saad', 'سعد'], ['Tariq', 'طارق'], ['Khalid', 'خالد'], ['Sarmad', 'سرمد'],
+        ['Karwan', 'كاروان'], ['Sherwan', 'شيروان'], ['Murtadha', 'مرتضى'], ['Qasim', 'قاسم'], ['Noor', 'نور']
+      ];
+      const FEMALE_NAMES = [
+        ['Zainab', 'زينب'], ['Fatima', 'فاطمة'], ['Maryam', 'مريم'], ['Noor', 'نور'], ['Sara', 'سارة'],
+        ['Zahraa', 'زهراء'], ['Huda', 'هدى'], ['Amina', 'آمنة'], ['Rasha', 'رشا'], ['Dalia', 'داليا'],
+        ['Laila', 'ليلى'], ['Maha', 'مها'], ['Shaimaa', 'شيماء'], ['Baneen', 'بنين'], ['Rana', 'رنا'],
+        ['Avin', 'آفين'], ['Vian', 'فيان'], ['Hawraa', 'حوراء'], ['Batool', 'بتول'], ['Saja', 'سجى']
+      ];
+      const SURNAMES = [
+        ['Al-Jubouri', 'الجبوري'], ['Al-Rubaye', 'الربيعي'], ['Al-Dulaimi', 'الدليمي'], ['Al-Taie', 'الطائي'],
+        ['Al-Tamimi', 'التميمي'], ['Al-Obaidi', 'العبيدي'], ['Al-Saadi', 'السعدي'], ['Al-Mousawi', 'الموسوي'],
+        ['Al-Khatib', 'الخطيب'], ['Al-Shammari', 'الشمري'], ['Al-Azzawi', 'العزاوي'], ['Al-Maliki', 'المالكي'],
+        ['Al-Bayati', 'البياتي'], ['Al-Janabi', 'الجنابي'], ['Al-Qaisi', 'القيسي'], ['Barzani', 'بارزاني'],
+        ['Talabani', 'طالباني'], ['Al-Khafaji', 'الخفاجي'], ['Al-Hamdani', 'الحمداني'], ['Al-Kinani', 'الكناني']
+      ];
+
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0; a = a + 0x6D2B79F5 | 0;
+          let t = Math.imul(a ^ a >>> 15, 1 | a);
+          t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+          return ((t ^ t >>> 14) >>> 0) / 4294967296;
+        };
+      }
+
+      function pickWeighted(rng, list, weightFn) {
+        const total = list.reduce((s, x) => s + weightFn(x), 0);
+        let r = rng() * total;
+        for (const item of list) {
+          r -= weightFn(item);
+          if (r <= 0) return item;
+        }
+        return list[list.length - 1];
+      }
+
+      function randNormal(rng, mean, sd) {
+        const u1 = Math.max(1e-6, rng());
+        const u2 = rng();
+        const z = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+        return mean + z * sd;
+      }
+
+      function getControlStatus(hba1c) {
+        if (hba1c < 7.0) return 'Controlled';
+        if (hba1c < 8.5) return 'Suboptimal';
+        return 'Uncontrolled';
+      }
+
+      function generatePatients(count, startIndex = 1, seed = 202601) {
+        const rng = mulberry32(seed);
+        const years = [
+          { y: 2019, w: 8 }, { y: 2020, w: 9.5 }, { y: 2021, w: 11 }, { y: 2022, w: 12.5 },
+          { y: 2023, w: 14 }, { y: 2024, w: 15 }, { y: 2025, w: 15.5 }, { y: 2026, w: 14.5 }
+        ];
+        const types = [
+          { t: 'Type 2', w: 81 }, { t: 'Type 1', w: 11 }, { t: 'Gestational', w: 4 }, { t: 'Prediabetes', w: 4 }
+        ];
+        const comps = [
+          { c: 'None', w: 58 }, { c: 'Neuropathy', w: 14 }, { c: 'Retinopathy', w: 9 },
+          { c: 'Nephropathy', w: 7 }, { c: 'Cardiovascular', w: 7 }, { c: 'Diabetic Foot', w: 5 }
+        ];
+
+        const out = [];
+        for (let i = 0; i < count; i++) {
+          const idx = startIndex + i;
+          const typeObj = pickWeighted(rng, types, x => x.w);
+          const type = typeObj.t;
+          const gender = type === 'Gestational' ? 'Female' : (rng() < 0.51 ? 'Male' : 'Female');
+          const gov = pickWeighted(rng, GOVERNORATES, g => g.w).en;
+          const year = pickWeighted(rng, years, x => x.w).y;
+          const residence = rng() < 0.72 ? 'Urban' : 'Rural';
+
+          const firstList = gender === 'Male' ? MALE_NAMES : FEMALE_NAMES;
+          const f1 = firstList[Math.floor(rng() * firstList.length)];
+          const f2 = MALE_NAMES[Math.floor(rng() * MALE_NAMES.length)];
+          const sur = SURNAMES[Math.floor(rng() * SURNAMES.length)];
+          const nameEn = `${f1[0]} ${f2[0]} ${sur[0]}`;
+          const nameAr = `${f1[1]} ${f2[1]} ${sur[1]}`;
+
+          let age, hba1c, bmi, durationYears, treatment;
+          if (type === 'Type 1') {
+            age = Math.round(Math.min(38, Math.max(6, randNormal(rng, 21, 7.5))));
+            hba1c = +(Math.min(13.8, Math.max(5.9, randNormal(rng, 8.4, 1.5)))).toFixed(1);
+            bmi = +(Math.min(30, Math.max(16.5, randNormal(rng, 22.1, 2.8)))).toFixed(1);
+            durationYears = Math.min(age - 2, Math.max(0, Math.round(rng() * 14)));
+            treatment = 'Insulin';
+          } else if (type === 'Gestational') {
+            age = Math.round(Math.min(42, Math.max(20, randNormal(rng, 30, 5))));
+            hba1c = +(Math.min(9.5, Math.max(5.7, randNormal(rng, 6.7, 0.8)))).toFixed(1);
+            bmi = +(Math.min(39, Math.max(21, randNormal(rng, 28.4, 3.8)))).toFixed(1);
+            durationYears = 0;
+            treatment = rng() < 0.65 ? 'Lifestyle/Diet' : 'Insulin';
+          } else if (type === 'Prediabetes') {
+            age = Math.round(Math.min(70, Math.max(25, randNormal(rng, 45, 10))));
+            hba1c = +(Math.min(6.4, Math.max(5.7, 5.7 + rng() * 0.7))).toFixed(1);
+            bmi = +(Math.min(41, Math.max(22, randNormal(rng, 29.2, 4.1)))).toFixed(1);
+            durationYears = Math.round(rng() * 3);
+            treatment = rng() < 0.7 ? 'Lifestyle/Diet' : 'Metformin';
+          } else {
+            age = Math.round(Math.min(82, Math.max(32, randNormal(rng, 55, 10.5))));
+            hba1c = +(Math.min(13.8, Math.max(5.8, randNormal(rng, 8.0, 1.55)))).toFixed(1);
+            bmi = +(Math.min(44, Math.max(20.5, randNormal(rng, 30.1, 4.4)))).toFixed(1);
+            durationYears = Math.max(0, Math.round(rng() * 18));
+            const rT = rng();
+            treatment = rT < 0.34 ? 'Metformin' : rT < 0.60 ? 'Metformin + Sulfonylurea' : rT < 0.76 ? 'Dual Oral Therapy' : rT < 0.88 ? 'Insulin' : 'SGLT2i/GLP-1';
+          }
+
+          const fbg = Math.round(Math.min(410, Math.max(82, (28.7 * hba1c - 46.7) + randNormal(rng, 0, 18))));
+          const sys = Math.round(Math.min(185, Math.max(105, randNormal(rng, age > 50 ? 138 : 124, 14))));
+          const dia = Math.round(Math.min(115, Math.max(65, sys * 0.62 + randNormal(rng, 0, 5))));
+          const complications = (type === 'Prediabetes' || (hba1c < 6.8 && durationYears < 3))
+            ? 'None'
+            : pickWeighted(rng, comps, x => x.w).c;
+
+          out.push({
+            id: `IRQ-${year}-${String(idx).padStart(4, '0')}`,
+            nameEn, nameAr, age, gender, governorate: gov, residence, year, type,
+            hba1c, fbg, bmi, bp: `${sys}/${dia}`, durationYears, treatment, complications,
+            smoking: rng() < (gender === 'Male' ? 0.34 : 0.05) ? 'Yes' : 'No',
+            familyHistory: rng() < 0.64 ? 'Yes' : 'No',
+            controlStatus: getControlStatus(hba1c)
+          });
+        }
+        return out;
+      }
+
+      /* -----------------------------------------------------------------------
+         3. STATE & SAFE LOCALSTORAGE PERSISTENCE
+         ----------------------------------------------------------------------- */
+      const LS_META = 'iraq_dm_v35_meta';
+      const LS_ADDED = 'iraq_dm_v35_added';
+      const LS_DELETED = 'iraq_dm_v35_deleted';
+
+      let state = {
+        lang: 'en',
+        theme: 'dark',
+        activeMod: 'dashboard',
+        extraSamples: 0,
+        customAdded: [],
+        deletedIds: [],
+        patients: [],
+        filtered: [],
+        sortCol: 'id',
+        sortDir: 'desc',
+        page: 1,
+        pageSize: 50,
+        selectedId: null
+      };
+
+      function loadState() {
+        try {
+          const meta = JSON.parse(localStorage.getItem(LS_META) || '{}');
+          if (meta.lang === 'ar' || meta.lang === 'en') state.lang = meta.lang;
+          if (meta.theme === 'light' || meta.theme === 'dark') state.theme = meta.theme;
+          if (Number.isInteger(meta.extraSamples)) state.extraSamples = meta.extraSamples;
+          state.customAdded = JSON.parse(localStorage.getItem(LS_ADDED) || '[]');
+          state.deletedIds = JSON.parse(localStorage.getItem(LS_DELETED) || '[]');
+        } catch (e) { /* safe fallback */ }
+
+        const base = generatePatients(3000 + state.extraSamples, 1, 202601);
+        const delSet = new Set(state.deletedIds);
+        state.patients = [...state.customAdded, ...base].filter(p => !delSet.has(p.id));
+      }
+
+      function persistState() {
+        try {
+          localStorage.setItem(LS_META, JSON.stringify({
+            lang: state.lang, theme: state.theme, extraSamples: state.extraSamples
+          }));
+          localStorage.setItem(LS_ADDED, JSON.stringify(state.customAdded.slice(0, 500)));
+          localStorage.setItem(LS_DELETED, JSON.stringify(state.deletedIds.slice(0, 500)));
+        } catch (e) { /* quota safe */ }
+      }
+
+      /* -----------------------------------------------------------------------
+         4. UI HELPERS (TRANSLATION, TOOLTIPS, TOASTS, MODALS, CLIPBOARD)
+         ----------------------------------------------------------------------- */
+      const t = key => (I18N[state.lang] && I18N[state.lang][key]) || key;
+      const trVal = val => state.lang === 'ar' ? (LABELS_AR[val] || GOV_MAP[val] || val) : val;
+      const fmtNum = n => Number(n).toLocaleString('en-US');
+
+      const tooltipEl = document.getElementById('svgTooltip');
+      function showTip(evt, html) {
+        tooltipEl.innerHTML = html;
+        tooltipEl.classList.add('show');
+        moveTip(evt);
+      }
+      function moveTip(evt) {
+        const x = Math.min(window.innerWidth - 260, Math.max(12, evt.clientX + 14));
+        const y = Math.min(window.innerHeight - 90, Math.max(12, evt.clientY - 40));
+        tooltipEl.style.left = x + 'px';
+        tooltipEl.style.top = y + 'px';
+      }
+      function hideTip() { tooltipEl.classList.remove('show'); }
+
+      function toast(msg, type = 'success') {
+        const stack = document.getElementById('toastStack');
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.textContent = msg;
+        stack.appendChild(el);
+        setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 3000);
+      }
+
+      function copyToClipboard(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); toast(state.lang === 'ar' ? 'تم النسخ إلى الحافظة بنجاح' : 'Copied to clipboard!', 'success'); }
+        catch (e) { toast('Copy failed', 'danger'); }
+        document.body.removeChild(ta);
+      }
+
+      function openModal(id) { document.getElementById(id)?.classList.add('open'); }
+      function closeModal(id) { document.getElementById(id)?.classList.remove('open'); }
+
+      /* -----------------------------------------------------------------------
+         5. LANGUAGE & THEME APPLICATION
+         ----------------------------------------------------------------------- */
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        const icon = document.getElementById('themeIcon');
+        icon.innerHTML = state.theme === 'dark'
+          ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
+          : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+      }
+
+      function populateFilters() {
+        const curY = document.getElementById('gfYear').value || 'all';
+        const curG = document.getElementById('gfGov').value || 'all';
+        const curT = document.getElementById('gfType').value || 'all';
+        const curS = document.getElementById('gfGender').value || 'all';
+        const curC = document.getElementById('gfControl').value || 'all';
+
+        document.getElementById('gfYear').innerHTML = `<option value="all">${t('allYears')}</option>` +
+          [2026,2025,2024,2023,2022,2021,2020,2019].map(y => `<option value="${y}">${y}</option>`).join('');
+
+        document.getElementById('gfGov').innerHTML = `<option value="all">${t('allGovs')}</option>` +
+          GOVERNORATES.map(g => `<option value="${g.en}">${state.lang === 'ar' ? g.ar : g.en}</option>`).join('');
+
+        document.getElementById('gfType').innerHTML = `<option value="all">${t('allTypes')}</option>` +
+          ['Type 2','Type 1','Gestational','Prediabetes'].map(x => `<option value="${x}">${trVal(x)}</option>`).join('');
+
+        document.getElementById('gfGender').innerHTML = `<option value="all">${t('allGenders')}</option>` +
+          ['Male','Female'].map(x => `<option value="${x}">${trVal(x)}</option>`).join('');
+
+        document.getElementById('gfControl').innerHTML = `<option value="all">${t('allStatus')}</option>` +
+          ['Controlled','Suboptimal','Uncontrolled'].map(x => `<option value="${x}">${trVal(x)}</option>`).join('');
+
+        document.getElementById('gfYear').value = curY;
+        document.getElementById('gfGov').value = curG;
+        document.getElementById('gfType').value = curT;
+        document.getElementById('gfGender').value = curS;
+        document.getElementById('gfControl').value = curC;
+
+        document.getElementById('fGov').innerHTML = GOVERNORATES.map(g => `<option value="${g.en}">${state.lang === 'ar' ? g.ar : g.en}</option>`).join('');
+      }
+
+      function applyLanguage() {
+        document.documentElement.lang = state.lang;
+        document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+        document.getElementById('langToggleBtn').textContent = state.lang === 'en' ? 'عربي' : 'EN';
+
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const k = el.getAttribute('data-i18n');
+          if (I18N[state.lang][k]) el.textContent = I18N[state.lang][k];
+        });
+
+        populateFilters();
+        updateHeaderTitle();
+        refreshAll();
+      }
+
+      function updateHeaderTitle() {
+        const map = {
+          dashboard: 'navDashboard', database: 'navDatabase', governorates: 'navGovs',
+          stats: 'navStats', calculators: 'navCalc', reports: 'navReports'
+        };
+        document.getElementById('pageTitle').textContent = t(map[state.activeMod] || 'navDashboard');
+        document.getElementById('pageSubtitle').textContent = state.lang === 'ar'
+          ? 'السجل الوطني التفاعلي للسكري في العراق (2019–2026)'
+          : 'Iraq National Diabetes Registry & Analytics Platform (2019–2026)';
+      }
+
+      /* -----------------------------------------------------------------------
+         6. FILTERING & CORE REFRESH
+         ----------------------------------------------------------------------- */
+      function computeFiltered() {
+        const y = document.getElementById('gfYear').value;
+        const g = document.getElementById('gfGov').value;
+        const ty = document.getElementById('gfType').value;
+        const sx = document.getElementById('gfGender').value;
+        const ct = document.getElementById('gfControl').value;
+
+        state.filtered = state.patients.filter(p =>
+          (y === 'all' || String(p.year) === y) &&
+          (g === 'all' || p.governorate === g) &&
+          (ty === 'all' || p.type === ty) &&
+          (sx === 'all' || p.gender === sx) &&
+          (ct === 'all' || p.controlStatus === ct)
+        );
+
+        document.getElementById('sampleCountBadge').textContent =
+          (state.lang === 'ar' ? 'العينة N = ' : 'Sample N = ') + fmtNum(state.filtered.length);
+        document.getElementById('navDbCount').textContent = fmtNum(state.patients.length);
+      }
+
+      function refreshAll() {
+        computeFiltered();
+        if (state.activeMod === 'dashboard') renderDashboard();
+        if (state.activeMod === 'database') renderDatabase();
+        if (state.activeMod === 'governorates') renderGovernorates();
+        if (state.activeMod === 'stats') renderStats();
+        if (state.activeMod === 'reports') renderExecSummary();
+      }
+
+      /* -----------------------------------------------------------------------
+         7. MODULE 1: DASHBOARD & 4 INTERACTIVE SVG CHARTS
+         ----------------------------------------------------------------------- */
+      function calcMeanSd(arr) {
+        if (!arr.length) return { mean: 0, sd: 0 };
+        const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
+        const variance = arr.reduce((s, v) => s + (v - mean) ** 2, 0) / Math.max(1, arr.length - 1);
+        return { mean, sd: Math.sqrt(variance) };
+      }
+
+      function renderDashboard() {
+        const data = state.filtered;
+        const n = data.length;
+        const hb = calcMeanSd(data.map(p => p.hba1c));
+        const bm = calcMeanSd(data.map(p => p.bmi));
+        const ctrlN = data.filter(p => p.controlStatus === 'Controlled').length;
+        const compN = data.filter(p => p.complications !== 'None').length;
+        const t2N = data.filter(p => p.type === 'Type 2').length;
+
+        document.getElementById('kpiTotalVal').textContent = fmtNum(n);
+        document.getElementById('kpiHba1cVal').textContent = `${hb.mean.toFixed(1)}% ± ${hb.sd.toFixed(1)}`;
+        document.getElementById('kpiControlVal').textContent = n ? `${((ctrlN / n) * 100).toFixed(1)}%` : '0%';
+        document.getElementById('kpiControlSub').textContent = `${fmtNum(ctrlN)} ${state.lang === 'ar' ? 'مريض' : 'patients'}`;
+        document.getElementById('kpiBmiVal').textContent = bm.mean.toFixed(1);
+        document.getElementById('kpiCompVal').textContent = n ? `${((compN / n) * 100).toFixed(1)}%` : '0%';
+        document.getElementById('kpiCompSub').textContent = `${fmtNum(compN)} ${state.lang === 'ar' ? 'حالة' : 'cases'}`;
+        document.getElementById('kpiT2dmVal').textContent = n ? `${((t2N / n) * 100).toFixed(1)}%` : '0%';
+
+        renderAnnualTrendChart(data);
+        renderTypeDonut(data);
+        renderHba1cHistogram(data);
+        renderTopGovChart(data);
+      }
+
+      function renderAnnualTrendChart(data) {
+        const el = document.getElementById('chartAnnualTrend');
+        const years = [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
+        const stats = years.map(yr => {
+          const sub = data.filter(p => p.year === yr);
+          const avg = sub.length ? sub.reduce((s, p) => s + p.hba1c, 0) / sub.length : 0;
+          return { yr, count: sub.length, avg };
+        });
+
+        const maxC = Math.max(10, ...stats.map(s => s.count));
+        const w = 600, h = 240, padL = 44, padR = 36, padT = 22, padB = 30;
+        const pw = w - padL - padR, ph = h - padT - padB;
+        const step = pw / years.length;
+        const barW = Math.min(34, step * 0.52);
+
+        const yBar = c => padT + ph - (c / maxC) * ph;
+        const yLine = a => padT + ph - (Math.max(0, a - 5) / 6) * ph;
+
+        let grid = '';
+        for (let i = 0; i <= 4; i++) {
+          const val = Math.round((maxC * i) / 4);
+          const y = yBar(val);
+          grid += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3 3"/>`;
+          grid += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="var(--muted)">${val}</text>`;
+        }
+
+        const bars = stats.map((s, i) => {
+          const cx = padL + step * i + step / 2;
+          const bh = Math.max(2, (s.count / maxC) * ph);
+          return `
+            <rect class="tip-el" x="${cx - barW / 2}" y="${padT + ph - bh}" width="${barW}" height="${bh}" rx="6" fill="var(--accent)" opacity="0.85"
+              data-tip="<strong>${s.yr}</strong><br>${t('cases')}: ${fmtNum(s.count)}<br>Mean HbA1c: ${s.avg.toFixed(2)}%" style="cursor:pointer;"/>
+            <text x="${cx}" y="${h - 8}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--muted)">${s.yr}</text>
+          `;
+        }).join('');
+
+        const linePts = stats.filter(s => s.count > 0);
+        const pathD = linePts.map((s, idx) => {
+          const i = years.indexOf(s.yr);
+          const cx = padL + step * i + step / 2;
+          return `${idx === 0 ? 'M' : 'L'} ${cx.toFixed(1)} ${yLine(s.avg).toFixed(1)}`;
+        }).join(' ');
+
+        const dots = linePts.map(s => {
+          const i = years.indexOf(s.yr);
+          const cx = padL + step * i + step / 2;
+          return `<circle class="tip-el" cx="${cx}" cy="${yLine(s.avg)}" r="4.5" fill="var(--warning)" stroke="var(--surface)" stroke-width="2"
+            data-tip="<strong>${s.yr}</strong><br>Mean HbA1c: ${s.avg.toFixed(2)}%" style="cursor:pointer;"/>`;
+        }).join('');
+
+        el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="240">${grid}${bars}<path d="${pathD}" fill="none" stroke="var(--warning)" stroke-width="2.8" stroke-linecap="round"/>${dots}</svg>`;
+        bindSvgTips(el);
+      }
+
+      function renderTypeDonut(data) {
+        const el = document.getElementById('chartTypeDonut');
+        const defs = [
+          { key: 'Type 2', color: '#0ea5e9' }, { key: 'Type 1', color: '#14b8a6' },
+          { key: 'Gestational', color: '#f59e0b' }, { key: 'Prediabetes', color: '#8b5cf6' }
+        ];
+        const total = data.length || 1;
+        const r = 64, cx = 86, cy = 86, circ = 2 * Math.PI * r;
+        let offset = 0;
+
+        const items = defs.map(d => {
+          const cnt = data.filter(p => p.type === d.key).length;
+          const pct = (cnt / total) * 100;
+          const len = (cnt / total) * circ;
+          const arc = `<circle class="tip-el" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${d.color}" stroke-width="22"
+            stroke-dasharray="${len} ${circ - len}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})"
+            data-tip="<strong>${trVal(d.key)}</strong><br>${fmtNum(cnt)} (${pct.toFixed(1)}%)" style="cursor:pointer;"/>`;
+          offset += len;
+          return { ...d, cnt, pct, arc };
+        });
+
+        el.innerHTML = `
+          <svg viewBox="0 0 172 172" width="172" height="172">
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--border)" stroke-width="22"/>
+            ${items.map(i => i.arc).join('')}
+            <text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="18" font-weight="800" fill="var(--text)">${fmtNum(data.length)}</text>
+            <text x="${cx}" y="${cy + 15}" text-anchor="middle" font-size="10" fill="var(--muted)">N</text>
+          </svg>
+          <div class="legend-row" style="margin-top:10px;justify-content:center;">
+            ${items.map(i => `<span class="legend-item"><span class="legend-dot" style="background:${i.color}"></span>${trVal(i.key)}: <strong>${i.pct.toFixed(1)}%</strong></span>`).join('')}
+          </div>
+        `;
+        bindSvgTips(el);
+      }
+
+      function renderHba1cHistogram(data) {
+        const el = document.getElementById('chartHba1cHist');
+        const bins = [
+          { label: '<6.5', min: 0, max: 6.5, color: '#10b981' },
+          { label: '6.5-6.9', min: 6.5, max: 7.0, color: '#10b981' },
+          { label: '7.0-7.4', min: 7.0, max: 7.5, color: '#f59e0b' },
+          { label: '7.5-7.9', min: 7.5, max: 8.0, color: '#f59e0b' },
+          { label: '8.0-8.4', min: 8.0, max: 8.5, color: '#f59e0b' },
+          { label: '8.5-9.4', min: 8.5, max: 9.5, color: '#ef4444' },
+          { label: '9.5-10.9', min: 9.5, max: 11.0, color: '#ef4444' },
+          { label: '≥11.0', min: 11.0, max: 99, color: '#dc2626' }
+        ];
+        const counts = bins.map(b => data.filter(p => p.hba1c >= b.min && p.hba1c < b.max).length);
+        const maxC = Math.max(5, ...counts);
+        const w = 520, h = 230, padL = 38, padR = 14, padT = 18, padB = 34;
+        const pw = w - padL - padR, ph = h - padT - padB;
+        const step = pw / bins.length;
+        const bw = step * 0.66;
+
+        const bars = bins.map((b, i) => {
+          const c = counts[i];
+          const bh = Math.max(2, (c / maxC) * ph);
+          const x = padL + i * step + (step - bw) / 2;
+          const pct = data.length ? ((c / data.length) * 100).toFixed(1) : '0.0';
+          return `
+            <rect class="tip-el" x="${x}" y="${padT + ph - bh}" width="${bw}" height="${bh}" rx="6" fill="${b.color}" opacity="0.88"
+              data-tip="<strong>HbA1c ${b.label}%</strong><br>${fmtNum(c)} (${pct}%)" style="cursor:pointer;"/>
+            <text x="${x + bw / 2}" y="${h - 10}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--muted)">${b.label}</text>
+          `;
+        }).join('');
+
+        el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="230">${bars}</svg>`;
+        bindSvgTips(el);
+      }
+
+      function renderTopGovChart(data) {
+        const el = document.getElementById('chartTopGovs');
+        const map = {};
+        data.forEach(p => { map[p.governorate] = (map[p.governorate] || 0) + 1; });
+        const top = Object.entries(map).sort((a, b) => b[1] - a[1]).slice(0, 10);
+        if (!top.length) { el.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted);">No data</div>'; return; }
+
+        const maxV = Math.max(1, top[0][1]);
+        const rowH = 24, w = 520, h = top.length * rowH + 10;
+        const labelW = 98, maxBW = w - labelW - 56;
+
+        const rows = top.map(([gov, cnt], idx) => {
+          const y = idx * rowH + 6;
+          const bw = Math.max(10, (cnt / maxV) * maxBW);
+          return `
+            <g class="tip-el gov-click" data-gov="${gov}" data-tip="<strong>${trVal(gov)}</strong><br>${fmtNum(cnt)} ${t('cases')}" style="cursor:pointer;">
+              <text x="4" y="${y + 13}" font-size="11" font-weight="700" fill="var(--text)">${trVal(gov)}</text>
+              <rect x="${labelW}" y="${y + 2}" width="${maxBW}" height="14" rx="7" fill="var(--surface-2)"/>
+              <rect x="${labelW}" y="${y + 2}" width="${bw}" height="14" rx="7" fill="var(--accent-2)"/>
+              <text x="${labelW + bw + 6}" y="${y + 13}" font-size="11" font-weight="800" fill="var(--accent)">${fmtNum(cnt)}</text>
+            </g>
+          `;
+        }).join('');
+
+        el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}">${rows}</svg>`;
+        bindSvgTips(el);
+        el.querySelectorAll('.gov-click').forEach(g => {
+          g.addEventListener('click', () => {
+            const sel = document.getElementById('gfGov');
+            sel.value = sel.value === g.dataset.gov ? 'all' : g.dataset.gov;
+            hideTip();
+            refreshAll();
+          });
+        });
+      }
+
+      function bindSvgTips(root) {
+        root.querySelectorAll('.tip-el').forEach(el => {
+          el.addEventListener('mouseenter', e => showTip(e, el.dataset.tip));
+          el.addEventListener('mousemove', moveTip);
+          el.addEventListener('mouseleave', hideTip);
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         8. MODULE 2: PATIENTS DATABASE (SEARCH, SORT, PAGINATION, PROFILE)
+         ----------------------------------------------------------------------- */
+      function renderDatabase() {
+        const q = document.getElementById('dbSearchInput').value.trim().toLowerCase();
+        let list = state.filtered;
+        if (q) {
+          list = list.filter(p =>
+            p.id.toLowerCase().includes(q) ||
+            p.nameEn.toLowerCase().includes(q) ||
+            p.nameAr.includes(q) ||
+            p.governorate.toLowerCase().includes(q) ||
+            (GOV_MAP[p.governorate] || '').includes(q) ||
+            p.treatment.toLowerCase().includes(q) ||
+            p.complications.toLowerCase().includes(q)
+          );
+        }
+
+        const col = state.sortCol, dir = state.sortDir === 'asc' ? 1 : -1;
+        list = [...list].sort((a, b) => {
+          if (typeof a[col] === 'number') return (a[col] - b[col]) * dir;
+          return String(a[col]).localeCompare(String(b[col])) * dir;
+        });
+
+        const total = list.length;
+        const pages = Math.max(1, Math.ceil(total / state.pageSize));
+        if (state.page > pages) state.page = pages;
+        const start = (state.page - 1) * state.pageSize;
+        const slice = list.slice(start, start + state.pageSize);
+
+        const tbody = document.getElementById('dbTableBody');
+        if (!slice.length) {
+          tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:28px;color:var(--muted);">No matching records found</td></tr>`;
+        } else {
+          tbody.innerHTML = slice.map(p => {
+            const bCls = p.controlStatus === 'Controlled' ? 'b-success' : p.controlStatus === 'Suboptimal' ? 'b-warning' : 'b-danger';
+            return `
+              <tr data-id="${p.id}">
+                <td><strong style="color:var(--accent);font-size:0.8rem;">${p.id}</strong></td>
+                <td><strong>${state.lang === 'ar' ? p.nameAr : p.nameEn}</strong></td>
+                <td>${p.age} • ${trVal(p.gender)}</td>
+                <td>${trVal(p.governorate)}</td>
+                <td>${p.year}</td>
+                <td><span class="badge b-info">${trVal(p.type)}</span></td>
+                <td><strong>${p.hba1c.toFixed(1)}%</strong></td>
+                <td>${p.fbg}</td>
+                <td>${p.bmi.toFixed(1)}</td>
+                <td><span class="badge ${bCls}">${trVal(p.controlStatus)}</span></td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+        tbody.querySelectorAll('tr[data-id]').forEach(tr => {
+          tr.addEventListener('click', () => openProfile(tr.dataset.id));
+        });
+
+        document.getElementById('dbPaginationInfo').textContent = total
+          ? `${state.lang === 'ar' ? 'عرض' : 'Showing'} ${fmtNum(start + 1)}–${fmtNum(Math.min(start + state.pageSize, total))} ${state.lang === 'ar' ? 'من' : 'of'} ${fmtNum(total)}`
+          : '0 records';
+
+        const pBtns = document.getElementById('dbPageBtns');
+        let html = `<button type="button" class="btn btn-secondary btn-sm" ${state.page <= 1 ? 'disabled' : ''} data-p="${state.page - 1}">‹</button>`;
+        const pStart = Math.max(1, state.page - 2), pEnd = Math.min(pages, pStart + 4);
+        for (let i = pStart; i <= pEnd; i++) {
+          html += `<button type="button" class="btn ${i === state.page ? 'btn-primary' : 'btn-secondary'} btn-sm" data-p="${i}">${i}</button>`;
+        }
+        html += `<button type="button" class="btn btn-secondary btn-sm" ${state.page >= pages ? 'disabled' : ''} data-p="${state.page + 1}">›</button>`;
+        pBtns.innerHTML = html;
+        pBtns.querySelectorAll('button[data-p]').forEach(b => {
+          b.addEventListener('click', () => { state.page = Number(b.dataset.p); renderDatabase(); });
+        });
+      }
+
+      function openProfile(id) {
+        const p = state.patients.find(x => x.id === id);
+        if (!p) return;
+        state.selectedId = id;
+        const bCls = p.controlStatus === 'Controlled' ? 'b-success' : p.controlStatus === 'Suboptimal' ? 'b-warning' : 'b-danger';
+        const gaugePct = Math.min(100, Math.max(8, ((p.hba1c - 4) / 10) * 100));
+        const gaugeCol = p.hba1c < 7 ? 'var(--success)' : p.hba1c < 8.5 ? 'var(--warning)' : 'var(--danger)';
+
+        document.getElementById('profileBody').innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+            <div>
+              <div style="font-size:1.1rem;font-weight:800;">${state.lang === 'ar' ? p.nameAr : p.nameEn}</div>
+              <div class="card-sub">${p.id} • ${trVal(p.governorate)} (${trVal(p.residence)})</div>
+            </div>
+            <span class="badge ${bCls}">${trVal(p.controlStatus)}</span>
+          </div>
+          <div style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:4px;">
+              <span>HbA1c Gauge</span><strong>${p.hba1c.toFixed(1)}%</strong>
+            </div>
+            <div class="prog-track"><div class="prog-fill" style="width:${gaugePct}%;background:${gaugeCol};"></div></div>
+          </div>
+          <div class="mini-stats" style="grid-template-columns:1fr 1fr;">
+            <div class="mini-box"><span>Age / Gender</span><strong>${p.age} • ${trVal(p.gender)}</strong></div>
+            <div class="mini-box"><span>Type / Year</span><strong>${trVal(p.type)} (${p.year})</strong></div>
+            <div class="mini-box"><span>FBG / BP</span><strong>${p.fbg} mg/dL • ${p.bp}</strong></div>
+            <div class="mini-box"><span>BMI / Duration</span><strong>${p.bmi} kg/m² • ${p.durationYears}y</strong></div>
+            <div class="mini-box"><span>Treatment</span><strong>${trVal(p.treatment)}</strong></div>
+            <div class="mini-box"><span>Complications</span><strong>${trVal(p.complications)}</strong></div>
+            <div class="mini-box"><span>Smoking</span><strong>${trVal(p.smoking)}</strong></div>
+            <div class="mini-box"><span>Family History</span><strong>${trVal(p.familyHistory)}</strong></div>
+          </div>
+        `;
+        openModal('profileModal');
+      }
+
+      /* -----------------------------------------------------------------------
+         9. MODULE 3: IRAQI GOVERNORATES (18 PROVINCES)
+         ----------------------------------------------------------------------- */
+      function renderGovernorates() {
+        const q = document.getElementById('govSearchInput').value.trim().toLowerCase();
+        const sort = document.getElementById('govSortSelect').value;
+        const totalAll = state.patients.length || 1;
+
+        let list = GOVERNORATES.map(g => {
+          const sub = state.patients.filter(p => p.governorate === g.en);
+          const cnt = sub.length;
+          const meanHb = cnt ? sub.reduce((s, p) => s + p.hba1c, 0) / cnt : 0;
+          const ctrlPct = cnt ? (sub.filter(p => p.controlStatus === 'Controlled').length / cnt) * 100 : 0;
+          const unctrlPct = cnt ? (sub.filter(p => p.controlStatus === 'Uncontrolled').length / cnt) * 100 : 0;
+          return { ...g, cnt, share: (cnt / totalAll) * 100, meanHb, ctrlPct, unctrlPct };
+        }).filter(g => !q || g.en.toLowerCase().includes(q) || g.ar.includes(q));
+
+        list.sort((a, b) => sort === 'hba1c' ? b.meanHb - a.meanHb : sort === 'uncontrolled' ? b.unctrlPct - a.unctrlPct : b.cnt - a.cnt);
+
+        const grid = document.getElementById('govCardsGrid');
+        grid.innerHTML = list.map(g => `
+          <div class="gov-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:1rem;">${state.lang === 'ar' ? g.ar : g.en}</strong>
+              <span class="badge b-info">${g.share.toFixed(1)}%</span>
+            </div>
+            <div class="mini-stats">
+              <div class="mini-box"><span>N</span><strong>${fmtNum(g.cnt)}</strong></div>
+              <div class="mini-box"><span>Mean HbA1c</span><strong>${g.meanHb.toFixed(2)}%</strong></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--muted);margin-bottom:4px;">
+                <span>${t('controlled')}</span><strong>${g.ctrlPct.toFixed(1)}%</strong>
+              </div>
+              <div class="prog-track"><div class="prog-fill" style="width:${g.ctrlPct}%"></div></div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm view-gov-btn" data-gov="${g.en}">${t('viewPatients')}</button>
+          </div>
+        `).join('');
+
+        grid.querySelectorAll('.view-gov-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.getElementById('gfGov').value = btn.dataset.gov;
+            switchModule('database');
+          });
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         10. MODULE 4: BIOSTATISTICS & SAMPLE LAB
+         ----------------------------------------------------------------------- */
+      function quantile(sorted, q) {
+        if (!sorted.length) return 0;
+        const pos = (sorted.length - 1) * q;
+        const base = Math.floor(pos), rest = pos - base;
+        return sorted[base + 1] !== undefined ? sorted[base] + rest * (sorted[base + 1] - sorted[base]) : sorted[base];
+      }
+
+      function computeVarStats(arr) {
+        const n = arr.length;
+        if (!n) return { n: 0, mean: 0, sd: 0, med: 0, q1: 0, q3: 0, min: 0, max: 0, ciL: 0, ciH: 0 };
+        const sorted = [...arr].sort((a, b) => a - b);
+        const { mean, sd } = calcMeanSd(arr);
+        const se = sd / Math.sqrt(n);
+        return {
+          n, mean, sd,
+          med: quantile(sorted, 0.5), q1: quantile(sorted, 0.25), q3: quantile(sorted, 0.75),
+          min: sorted[0], max: sorted[n - 1],
+          ciL: mean - 1.96 * se, ciH: mean + 1.96 * se
+        };
+      }
+
+      let lastApaSummary = '';
+      function renderStats() {
+        const data = state.filtered;
+        const vars = [
+          { name: state.lang === 'ar' ? 'العمر (سنة)' : 'Age (years)', vals: data.map(p => p.age), d: 1 },
+          { name: 'HbA1c (%)', vals: data.map(p => p.hba1c), d: 2 },
+          { name: state.lang === 'ar' ? 'سكر الصيام (mg/dL)' : 'FBG (mg/dL)', vals: data.map(p => p.fbg), d: 1 },
+          { name: 'BMI (kg/m²)', vals: data.map(p => p.bmi), d: 2 },
+          { name: state.lang === 'ar' ? 'مدة المرض (سنة)' : 'Duration (years)', vals: data.map(p => p.durationYears), d: 1 }
+        ];
+
+        const rows = vars.map(v => {
+          const s = computeVarStats(v.vals);
+          return { ...v, s };
+        });
+
+        document.getElementById('statsDescBody').innerHTML = rows.map(r => `
+          <tr>
+            <td><strong>${r.name}</strong></td>
+            <td>${fmtNum(r.s.n)}</td>
+            <td>${r.s.mean.toFixed(r.d)} ± ${r.s.sd.toFixed(r.d)}</td>
+            <td>${r.s.med.toFixed(r.d)} (${r.s.q1.toFixed(r.d)}–${r.s.q3.toFixed(r.d)})</td>
+            <td>${r.s.min.toFixed(r.d)} – ${r.s.max.toFixed(r.d)}</td>
+            <td>[${r.s.ciL.toFixed(r.d)}, ${r.s.ciH.toFixed(r.d)}]</td>
+          </tr>
+        `).join('');
+
+        const ctrlPct = data.length ? ((data.filter(p => p.controlStatus === 'Controlled').length / data.length) * 100).toFixed(1) : '0.0';
+        lastApaSummary = `Iraq National Diabetes Registry (2019–2026) Sample Summary (N = ${data.length}): ` +
+          rows.map(r => `${r.name}: M = ${r.s.mean.toFixed(r.d)}, SD = ${r.s.sd.toFixed(r.d)}, Median = ${r.s.med.toFixed(r.d)} (IQR ${r.s.q1.toFixed(r.d)}–${r.s.q3.toFixed(r.d)}), 95% CI [${r.s.ciL.toFixed(r.d)}, ${r.s.ciH.toFixed(r.d)}]`).join('; ') +
+          `. Overall glycemic control rate (HbA1c < 7.0%) was ${ctrlPct}%.`;
+
+        // Subgroup Cross-Tab
+        const groups = [
+          { label: trVal('Male'), sub: data.filter(p => p.gender === 'Male') },
+          { label: trVal('Female'), sub: data.filter(p => p.gender === 'Female') },
+          { label: trVal('Type 2'), sub: data.filter(p => p.type === 'Type 2') },
+          { label: trVal('Type 1'), sub: data.filter(p => p.type === 'Type 1') },
+          { label: trVal('Urban'), sub: data.filter(p => p.residence === 'Urban') },
+          { label: trVal('Rural'), sub: data.filter(p => p.residence === 'Rural') },
+          { label: '< 45 yrs', sub: data.filter(p => p.age < 45) },
+          { label: '≥ 45 yrs', sub: data.filter(p => p.age >= 45) }
+        ];
+
+        document.getElementById('statsCrossBody').innerHTML = groups.map(g => {
+          const n = g.sub.length || 1;
+          const c1 = g.sub.filter(p => p.controlStatus === 'Controlled').length;
+          const c2 = g.sub.filter(p => p.controlStatus === 'Suboptimal').length;
+          const c3 = g.sub.filter(p => p.controlStatus === 'Uncontrolled').length;
+          return `
+            <tr>
+              <td><strong>${g.label}</strong></td>
+              <td>${fmtNum(g.sub.length)}</td>
+              <td><span class="badge b-success">${fmtNum(c1)} (${((c1/n)*100).toFixed(1)}%)</span></td>
+              <td><span class="badge b-warning">${fmtNum(c2)} (${((c2/n)*100).toFixed(1)}%)</span></td>
+              <td><span class="badge b-danger">${fmtNum(c3)} (${((c3/n)*100).toFixed(1)}%)</span></td>
+            </tr>
+          `;
+        }).join('');
+
+        // Complications Bar Chart
+        const cEl = document.getElementById('chartCompBreakdown');
+        const cList = ['None', 'Neuropathy', 'Retinopathy', 'Nephropathy', 'Cardiovascular', 'Diabetic Foot'];
+        const cCounts = cList.map(k => ({ k, cnt: data.filter(p => p.complications === k).length }));
+        const maxC = Math.max(1, ...cCounts.map(x => x.cnt));
+        const w = 440, rowH = 34, h = cCounts.length * rowH + 10;
+        cEl.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}">${cCounts.map((item, i) => {
+          const y = i * rowH + 8;
+          const bw = Math.max(8, (item.cnt / maxC) * 240);
+          const pct = data.length ? ((item.cnt / data.length) * 100).toFixed(1) : '0.0';
+          const col = item.k === 'None' ? 'var(--success)' : 'var(--danger)';
+          return `
+            <g class="tip-el" data-tip="<strong>${trVal(item.k)}</strong><br>${fmtNum(item.cnt)} (${pct}%)">
+              <text x="4" y="${y + 15}" font-size="11.5" font-weight="700" fill="var(--text)">${trVal(item.k)}</text>
+              <rect x="120" y="${y + 4}" width="240" height="14" rx="7" fill="var(--surface-2)"/>
+              <rect x="120" y="${y + 4}" width="${bw}" height="14" rx="7" fill="${col}"/>
+              <text x="${126 + bw}" y="${y + 15}" font-size="11" font-weight="800" fill="var(--muted)">${pct}%</text>
+            </g>
+          `;
+        }).join('')}</svg>`;
+        bindSvgTips(cEl);
+      }
+
+      /* -----------------------------------------------------------------------
+         11. MODULE 5: CLINICAL CALCULATORS
+         ----------------------------------------------------------------------- */
+      function updateCalcHba1c(val) {
+        const v = Math.min(16, Math.max(4, parseFloat(val) || 7.0));
+        document.getElementById('calcHba1cNum').value = v;
+        document.getElementById('calcHba1cRange').value = v;
+        const mg = Math.round(28.7 * v - 46.7);
+        document.getElementById('outEagMg').textContent = mg;
+        document.getElementById('outEagMmol').textContent = (mg / 18.018).toFixed(1);
+        const b = document.getElementById('outHba1cBadge');
+        if (v < 7.0) { b.className = 'badge b-success'; b.textContent = trVal('Controlled'); }
+        else if (v < 8.5) { b.className = 'badge b-warning'; b.textContent = trVal('Suboptimal'); }
+        else { b.className = 'badge b-danger'; b.textContent = trVal('Uncontrolled'); }
+      }
+
+      function updateCalcBmi() {
+        const h = (parseFloat(document.getElementById('cHeight').value) || 170) / 100;
+        const w = parseFloat(document.getElementById('cWeight').value) || 75;
+        const age = parseInt(document.getElementById('cAge').value, 10) || 40;
+        const fam = parseInt(document.getElementById('cFam').value, 10) || 0;
+        const bmi = w / (h * h);
+        document.getElementById('outBmiVal').textContent = bmi.toFixed(1);
+        let cat = bmi < 18.5 ? 'Underweight' : bmi < 25 ? 'Normal' : bmi < 30 ? 'Overweight' : 'Obese';
+        document.getElementById('outBmiCat').textContent = cat;
+        const score = (bmi >= 30 ? 3 : bmi >= 25 ? 2 : 0) + (age >= 45 ? 2 : 0) + fam;
+        const r = document.getElementById('outBmiRisk');
+        if (score <= 2) { r.className = 'badge b-success'; r.textContent = 'Low Risk'; }
+        else if (score <= 4) { r.className = 'badge b-warning'; r.textContent = 'Moderate Risk'; }
+        else { r.className = 'badge b-danger'; r.textContent = 'High Risk'; }
+      }
+
+      function updateCalcEgfr() {
+        const cr = Math.max(0.2, parseFloat(document.getElementById('eCreat').value) || 1.0);
+        const age = Math.max(18, parseInt(document.getElementById('eAge').value, 10) || 50);
+        const female = document.getElementById('eSex').value === 'Female';
+        const k = female ? 0.7 : 0.9;
+        const a = female ? -0.241 : -0.302;
+        const egfr = 142 * Math.pow(Math.min(cr / k, 1), a) * Math.pow(Math.max(cr / k, 1), -1.2) * Math.pow(0.9938, age) * (female ? 1.012 : 1);
+        document.getElementById('outEgfrVal').textContent = egfr.toFixed(1);
+        const st = document.getElementById('outEgfrStage');
+        if (egfr >= 90) { st.className = 'badge b-success'; st.textContent = 'G1: Normal or High'; }
+        else if (egfr >= 60) { st.className = 'badge b-success'; st.textContent = 'G2: Mildly Decreased'; }
+        else if (egfr >= 30) { st.className = 'badge b-warning'; st.textContent = 'G3: Moderately Decreased'; }
+        else { st.className = 'badge b-danger'; st.textContent = 'G4–G5: Severe / Kidney Failure'; }
+      }
+
+      /* -----------------------------------------------------------------------
+         12. MODULE 6: IMPORT / EXPORT & EXECUTIVE SUMMARY
+         ----------------------------------------------------------------------- */
+      function renderExecSummary() {
+        const n = state.patients.length;
+        const hb = calcMeanSd(state.patients.map(p => p.hba1c));
+        const ctrl = state.patients.filter(p => p.controlStatus === 'Controlled').length;
+        document.getElementById('execSummaryGrid').innerHTML = `
+          <div class="mini-box"><span>Total Database Records</span><strong>${fmtNum(n)}</strong></div>
+          <div class="mini-box"><span>National Mean HbA1c</span><strong>${hb.mean.toFixed(2)}% ± ${hb.sd.toFixed(2)}</strong></div>
+          <div class="mini-box"><span>Controlled (&lt;7.0%)</span><strong>${fmtNum(ctrl)} (${n ? ((ctrl/n)*100).toFixed(1) : 0}%)</strong></div>
+          <div class="mini-box"><span>Governorates Covered</span><strong>18 / 18</strong></div>
+        `;
+      }
+
+      function downloadFile(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click();
+        document.body.removeChild(a); URL.revokeObjectURL(url);
+      }
+
+      function exportCsv(list, filename) {
+        const cols = ['id','nameEn','nameAr','age','gender','governorate','residence','year','type','hba1c','fbg','bmi','bp','durationYears','treatment','complications','smoking','familyHistory','controlStatus'];
+        const rows = list.map(p => cols.map(c => `"${String(p[c] ?? '').replace(/"/g, '""')}"`).join(','));
+        downloadFile('\uFEFF' + [cols.join(','), ...rows].join('\n'), filename, 'text/csv;charset=utf-8;');
+        toast(`Exported ${fmtNum(list.length)} records to CSV`, 'success');
+      }
+
+      function parseCsvText(text) {
+        const lines = text.replace(/\r/g, '').split('\n').filter(l => l.trim());
+        if (lines.length < 2) return [];
+        const headers = lines[0].replace(/^\uFEFF/, '').split(',').map(h => h.replace(/^"|"$/g, '').trim());
+        return lines.slice(1).map((line, i) => {
+          const vals = line.split(',').map(v => v.replace(/^"|"$/g, '').trim());
+          const obj = {};
+          headers.forEach((h, idx) => { obj[h] = vals[idx]; });
+          const hb = parseFloat(obj.hba1c || obj.HbA1c || 7.5);
+          return {
+            id: obj.id || `IMP-${2026}-${String(i + 1).padStart(4, '0')}`,
+            nameEn: obj.nameEn || obj.name || `Imported Patient ${i + 1}`,
+            nameAr: obj.nameAr || obj.name || `مريض مستورد ${i + 1}`,
+            age: parseInt(obj.age, 10) || 50,
+            gender: obj.gender === 'Female' ? 'Female' : 'Male',
+            governorate: GOV_MAP[obj.governorate] ? obj.governorate : 'Baghdad',
+            residence: obj.residence === 'Rural' ? 'Rural' : 'Urban',
+            year: parseInt(obj.year, 10) || 2025,
+            type: obj.type || 'Type 2',
+            hba1c: isNaN(hb) ? 7.5 : hb,
+            fbg: parseInt(obj.fbg, 10) || 160,
+            bmi: parseFloat(obj.bmi) || 28.5,
+            bp: obj.bp || '130/80',
+            durationYears: parseInt(obj.durationYears, 10) || 4,
+            treatment: obj.treatment || 'Metformin',
+            complications: obj.complications || 'None',
+            smoking: obj.smoking || 'No',
+            familyHistory: obj.familyHistory || 'Yes',
+            controlStatus: getControlStatus(isNaN(hb) ? 7.5 : hb)
+          };
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         13. NAVIGATION & EVENT BINDINGS
+         ----------------------------------------------------------------------- */
+      function switchModule(mod) {
+        state.activeMod = mod;
+        document.querySelectorAll('.module-view').forEach(s => s.classList.remove('active'));
+        document.getElementById('mod-' + mod)?.classList.add('active');
+        document.querySelectorAll('.nav-item[data-mod]').forEach(b => b.classList.toggle('active', b.dataset.mod === mod));
+        document.getElementById('globalFilterBar').style.display = ['dashboard','database','stats'].includes(mod) ? 'flex' : 'none';
+        document.getElementById('rightTaskbar').classList.remove('mobile-open');
+        document.getElementById('drawerBackdrop').classList.remove('open');
+        updateHeaderTitle();
+        refreshAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function bindEvents() {
+        // Right Taskbar Navigation
+        document.querySelectorAll('.nav-item[data-mod]').forEach(btn => {
+          btn.addEventListener('click', () => switchModule(btn.dataset.mod));
+        });
+
+        // Collapse / Expand Right Taskbar (Desktop)
+        document.getElementById('collapseTaskbarBtn').addEventListener('click', () => {
+          document.body.classList.toggle('taskbar-collapsed');
+        });
+
+        // Mobile Drawer Toggle
+        document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+          document.getElementById('rightTaskbar').classList.toggle('mobile-open');
+          document.getElementById('drawerBackdrop').classList.toggle('open');
+        });
+        document.getElementById('drawerBackdrop').addEventListener('click', () => {
+          document.getElementById('rightTaskbar').classList.remove('mobile-open');
+          document.getElementById('drawerBackdrop').classList.remove('open');
+        });
+
+        // Language & Theme Toggles
+        document.getElementById('langToggleBtn').addEventListener('click', () => {
+          state.lang = state.lang === 'en' ? 'ar' : 'en';
+          persistState();
+          applyLanguage();
+        });
+        document.getElementById('themeToggleBtn').addEventListener('click', () => {
+          state.theme = state.theme === 'dark' ? 'light' : 'dark';
+          persistState();
+          applyTheme();
+        });
+
+        // Global Filters
+        ['gfYear','gfGov','gfType','gfGender','gfControl'].forEach(id => {
+          document.getElementById(id).addEventListener('change', () => { state.page = 1; refreshAll(); });
+        });
+        document.getElementById('gfResetBtn').addEventListener('click', () => {
+          ['gfYear','gfGov','gfType','gfGender','gfControl'].forEach(id => { document.getElementById(id).value = 'all'; });
+          state.page = 1;
+          refreshAll();
+        });
+
+        // Database Controls
+        document.getElementById('dbSearchInput').addEventListener('input', () => { state.page = 1; renderDatabase(); });
+        document.getElementById('dbPageSize').addEventListener('change', e => { state.pageSize = Number(e.target.value); state.page = 1; renderDatabase(); });
+        document.querySelectorAll('th.sortable').forEach(th => {
+          th.addEventListener('click', () => {
+            const col = th.dataset.sort;
+            if (state.sortCol === col) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+            else { state.sortCol = col; state.sortDir = 'asc'; }
+            renderDatabase();
+          });
+        });
+
+        // +1,000 Samples Button
+        document.getElementById('add1000Btn').addEventListener('click', () => {
+          const newBatch = generatePatients(1000, state.patients.length + 1, 202601 + state.patients.length);
+          state.extraSamples += 1000;
+          state.patients.push(...newBatch);
+          persistState();
+          refreshAll();
+          toast(state.lang === 'ar' ? `تمت إضافة 1,000 عينة جديدة (الإجمالي: ${fmtNum(state.patients.length)})` : `Added 1,000 samples (Total: ${fmtNum(state.patients.length)})`, 'success');
+        });
+
+        // Add Patient Modals
+        document.getElementById('topAddPatientBtn').addEventListener('click', () => openModal('addPatientModal'));
+        document.getElementById('dbAddPatientBtn').addEventListener('click', () => openModal('addPatientModal'));
+        document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
+        document.querySelectorAll('.modal-backdrop').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); }));
+
+        document.getElementById('addPatientForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const hb = parseFloat(document.getElementById('fHba1c').value);
+          const yr = parseInt(document.getElementById('fYear').value, 10);
+          const rec = {
+            id: `IRQ-${yr}-${String(state.patients.length + 1).padStart(4, '0')}`,
+            nameEn: document.getElementById('fNameEn').value.trim(),
+            nameAr: document.getElementById('fNameAr').value.trim(),
+            governorate: document.getElementById('fGov').value,
+            residence: document.getElementById('fRes').value,
+            age: parseInt(document.getElementById('fAge').value, 10),
+            gender: document.getElementById('fGender').value,
+            type: document.getElementById('fType').value,
+            year: yr, hba1c: hb,
+            fbg: parseInt(document.getElementById('fFbg').value, 10),
+            bmi: parseFloat(document.getElementById('fBmi').value),
+            bp: '132/84', durationYears: 2,
+            treatment: document.getElementById('fTreat').value,
+            complications: document.getElementById('fComp').value,
+            smoking: 'No', familyHistory: 'Yes',
+            controlStatus: getControlStatus(hb)
+          };
+          state.customAdded.unshift(rec);
+          state.patients.unshift(rec);
+          persistState();
+          e.target.reset();
+          closeModal('addPatientModal');
+          refreshAll();
+          toast(state.lang === 'ar' ? 'تم تسجيل المريض بنجاح' : 'Patient registered successfully', 'success');
+        });
+
+        // Delete Patient
+        document.getElementById('deletePatientBtn').addEventListener('click', () => {
+          if (!state.selectedId) return;
+          state.deletedIds.push(state.selectedId);
+          state.customAdded = state.customAdded.filter(p => p.id !== state.selectedId);
+          state.patients = state.patients.filter(p => p.id !== state.selectedId);
+          persistState();
+          closeModal('profileModal');
+          refreshAll();
+          toast(state.lang === 'ar' ? 'تم حذف السجل' : 'Record deleted', 'danger');
+        });
+
+        // Governorates Controls
+        document.getElementById('govSearchInput').addEventListener('input', renderGovernorates);
+        document.getElementById('govSortSelect').addEventListener('change', renderGovernorates);
+
+        // APA Copy
+        document.getElementById('copyApaBtn').addEventListener('click', () => copyToClipboard(lastApaSummary));
+
+        // Calculators
+        document.getElementById('calcHba1cNum').addEventListener('input', e => updateCalcHba1c(e.target.value));
+        document.getElementById('calcHba1cRange').addEventListener('input', e => updateCalcHba1c(e.target.value));
+        ['cHeight','cWeight','cAge','cFam'].forEach(id => document.getElementById(id).addEventListener('input', updateCalcBmi));
+        ['eCreat','eAge','eSex'].forEach(id => document.getElementById(id).addEventListener('input', updateCalcEgfr));
+
+        // Reports / Import / Export
+        document.getElementById('expCsvFilteredBtn').addEventListener('click', () => exportCsv(state.filtered, 'Iraq_Diabetes_Filtered.csv'));
+        document.getElementById('expCsvAllBtn').addEventListener('click', () => exportCsv(state.patients, 'Iraq_Diabetes_All.csv'));
+        document.getElementById('expJsonBtn').addEventListener('click', () => {
+          downloadFile(JSON.stringify(state.filtered, null, 2), 'Iraq_Diabetes_Registry.json', 'application/json');
+          toast('Exported JSON successfully', 'success');
+        });
+        document.getElementById('printReportBtn').addEventListener('click', () => window.print());
+
+        document.getElementById('runImportBtn').addEventListener('click', () => {
+          const file = document.getElementById('importFileInput').files[0];
+          if (!file) { toast('Please select a CSV or JSON file first', 'warning'); return; }
+          const reader = new FileReader();
+          reader.onload = ev => {
+            try {
+              const txt = String(ev.target.result || '');
+              const parsed = file.name.endsWith('.json') ? JSON.parse(txt) : parseCsvText(txt);
+              if (!Array.isArray(parsed) || !parsed.length) throw new Error('Empty');
+              const mode = document.getElementById('importModeSelect').value;
+              if (mode === 'replace') state.patients = parsed;
+              else state.patients = [...parsed, ...state.patients];
+              document.getElementById('importPreviewBox').textContent = `Imported ${fmtNum(parsed.length)} records (${mode}).`;
+              refreshAll();
+              toast(`Successfully imported ${fmtNum(parsed.length)} records`, 'success');
+            } catch (err) {
+              toast('Invalid CSV/JSON format', 'danger');
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        document.getElementById('resetRegistryBtn').addEventListener('click', () => openModal('resetModal'));
+        document.getElementById('confirmResetBtn').addEventListener('click', () => {
+          state.extraSamples = 0; state.customAdded = []; state.deletedIds = [];
+          state.patients = generatePatients(3000, 1, 202601);
+          persistState();
+          closeModal('resetModal');
+          refreshAll();
+          toast('Database reset to 3,000 default records', 'success');
+        });
+      }
+
+      // Bootstrap
+      window.addEventListener('DOMContentLoaded', () => {
+        loadState();
+        applyTheme();
+        bindEvents();
+        applyLanguage();
+        updateCalcHba1c(7.2);
+        updateCalcBmi();
+        updateCalcEgfr();
+      });
+    })();
+  </script>
+</body>
+</html>
